@@ -21,8 +21,10 @@
 @keyframes prog {
   to { transform: scaleX(1); }
 }
+/* Starts visible so mobile LCP text (p.lead) paints immediately instead of
+   waiting behind an opacity: 0 delay. */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0.15; transform: translateY(18px); }
 }
 @keyframes word {
   from { opacity: 0; filter: blur(12px); transform: translateY(0.4em) rotate(3deg); }

@@ -30,6 +30,9 @@ for (const token of tokens) {
 const folded = css.match(/animation:[^;}]*(?:view\(|scroll\(|\s--[\w-]+)[^;}]*/g) ?? [];
 for (const declaration of folded) problems.push(`timeline folded into the shorthand: ${declaration}`);
 if (!css.includes('animation-timeline:')) problems.push('no animation-timeline declaration survived the build');
+// LightningCSS corrupts `entry 0% exit 100%` into `entry exit 0%`; use `cover` instead.
+const badRanges = css.match(/animation-range:[^;}]*exit\s+0%/g) ?? [];
+for (const declaration of badRanges) problems.push(`corrupted animation-range in built CSS: ${declaration}`);
 
 if (problems.length > 0) {
   console.error('[css] The built stylesheets are broken:');

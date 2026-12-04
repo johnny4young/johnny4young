@@ -86,16 +86,17 @@ h2 {
 .skip {
   position: absolute;
   left: 12px;
-  top: -60px;
+  top: 12px;
   z-index: 100;
   padding: 10px 14px;
   border-radius: 10px;
   background: var(--color-ink);
   color: #fff;
   font-weight: 600;
+  transform: translateY(-200%);
 }
 .skip:focus {
-  top: 12px;
+  transform: none;
 }
 
 /* One word of a headline; --i is its position. */
@@ -283,6 +284,9 @@ h2 {
   border-radius: 12px 12px 0 0;
   background: var(--color-paper);
   box-shadow: 0 20px 50px rgba(12, 16, 23, 0.2);
+}
+.win picture {
+  display: contents;
 }
 .win img {
   width: 100%;

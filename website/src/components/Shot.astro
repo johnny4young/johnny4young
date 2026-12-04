@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { shot } from '~/lib/shots';
 
 interface Props {
@@ -19,10 +19,12 @@ const { stem, alt, sizes, priority } = Astro.props;
 ---
 
 <div class="win">
-  <Image
+  <Picture
     src={shot(stem)}
     alt={alt}
     widths={[480, 800, 1200]}
+    formats={['avif']}
+    fallbackFormat="webp"
     sizes={sizes}
     loading={priority === 'high' || priority === 'eager' ? 'eager' : 'lazy'}
     fetchpriority={priority === 'eager' ? undefined : priority}

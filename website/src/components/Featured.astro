@@ -26,7 +26,7 @@ const copy = t(locale).feat;
             <div class="tile__head">
               <p class="tile__id">
                 <Mark project={p} size={30} />
-                <span>{p.name}</span>
+                <span id={`feat-name-${p.id}`}>{p.name}</span>
                 {p.word && locale === 'en' && <em class="gloss">{p.word.gloss}</em>}
               </p>
               <h3>
@@ -34,7 +34,7 @@ const copy = t(locale).feat;
               </h3>
             </div>
             {p.shot && <Shot stem={p.shot} alt={shotAlt(p, locale)} sizes="(max-width: 699px) 100vw, (max-width: 1023px) 50vw, 720px" />}
-            <a class="btn btn--ghost btn--small tile__to" href={primaryUrl(p)}>
+            <a class="btn btn--ghost btn--small tile__to" href={primaryUrl(p)} id={`feat-go-${p.id}`} aria-labelledby={`feat-go-${p.id} feat-name-${p.id}`}>
               {visitLabel(p, locale)}<span class="arr" aria-hidden="true">↗</span>
             </a>
           </article>
@@ -52,6 +52,8 @@ const copy = t(locale).feat;
   }
   .tile {
     --c: var(--color-accent);
+    display: flex;
+    flex-direction: column;
     grid-column: span 6;
     overflow: clip;
     height: 470px;
@@ -78,8 +80,9 @@ const copy = t(locale).feat;
       0 0 0 1px color-mix(in srgb, var(--c) 50%, var(--color-line)),
       0 26px 54px color-mix(in srgb, var(--c) 24%, transparent);
   }
+  /* Flex item z-index stacks above .win and .spot::before without creating a
+     positioning containing block that would trap .tile__main::after. */
   .tile__head {
-    position: relative;
     z-index: 1;
     padding: 28px 30px 0;
   }

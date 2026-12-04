@@ -24,7 +24,7 @@ const copy = t(locale);
           <li class="word" style={`--c:${p.color}`}>
             <Mark project={p} size={44} />
             <div class="w">
-              <h3><a href={cardHref(p, locale)} lang="es">{p.name.toLowerCase()}</a></h3>
+              <h3><a href={cardHref(p, locale)} lang="es"><span>{p.name.toLowerCase()}</span></a></h3>
               <small><span lang="es-fonipa">{p.word?.ipa}</span> · {p.word?.pos}</small>
             </div>
             <p class="m"><i>{copy.common.glossAbbr}</i><span lang="en">{p.word?.gloss}</span></p>
@@ -87,9 +87,15 @@ const copy = t(locale);
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.04em;
+  }
+  /* Transform lives on inner spans, not .w or h3, so a::after still covers the whole row. */
+  .w a span,
+  .w small {
+    display: inline-block;
     transition: transform calc(0.4s * var(--motion)) var(--ease);
   }
-  .word:hover .w {
+  .word:hover .w a span,
+  .word:hover .w small {
     transform: translateX(10px);
   }
   .w h3 {
@@ -126,7 +132,8 @@ const copy = t(locale);
 
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @media (prefers-reduced-motion: no-preference) {
-      .w {
+      .w a span,
+      .w small {
         animation-name: wordIn;
         animation-timing-function: linear;
         animation-fill-mode: both;

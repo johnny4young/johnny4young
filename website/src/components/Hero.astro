@@ -78,7 +78,7 @@ const first = FEATURED[0];
           {
             SHIPPED.map((p) => (
               <button type="button" data-stage={p.id} data-color={p.color} aria-current={p.id === first.id ? 'true' : undefined} aria-label={p.name}>
-                <Mark project={p} size={40} />
+                <Mark project={p} size={36} />
                 <i class="prog" />
               </button>
             ))
@@ -246,9 +246,9 @@ const first = FEATURED[0];
   .dock__bar {
     display: flex;
     align-items: flex-end;
-    gap: 4px;
+    gap: 2px;
     max-width: 100%;
-    padding: 8px;
+    padding: 6px;
     border-radius: 22px;
     background: color-mix(in srgb, var(--color-paper) 78%, transparent);
     box-shadow: 0 0 0 1px var(--color-line), 0 12px 30px rgba(12, 16, 23, 0.08);
@@ -259,8 +259,8 @@ const first = FEATURED[0];
     display: grid;
     flex: none;
     place-items: center;
-    min-width: 50px;
-    min-height: 52px;
+    min-width: 44px;
+    min-height: 48px;
     border-radius: 14px;
   }
   /* --s is the magnification site.js sets from the pointer's distance. */
@@ -299,7 +299,7 @@ const first = FEATURED[0];
     opacity: 1;
   }
   .hero__show:hover .prog::after,
-  .hero__show:focus-within .prog::after {
+  .hero__show:has(:focus-visible:not([data-pause])) .prog::after {
     animation-play-state: paused;
   }
   .hero[data-paused] .prog::after {
@@ -308,7 +308,7 @@ const first = FEATURED[0];
   .dock__sep {
     align-self: stretch;
     width: 1px;
-    margin: 8px 6px;
+    margin: 8px 4px;
     background: var(--color-line);
   }
   .dock__pause {
@@ -370,6 +370,22 @@ const first = FEATURED[0];
     }
   }
 
+  @media (min-width: 1024px) and (max-width: 1180px) {
+    .dock__bar {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .dock__bar::-webkit-scrollbar {
+      display: none;
+    }
+    .dock .dock__pause {
+      position: sticky;
+      inset-inline-end: 0;
+      z-index: 1;
+      background: var(--color-paper);
+      box-shadow: 0 0 0 1px var(--color-line);
+    }
+  }
   @media (max-width: 1023px) {
     .hero {
       min-height: 0;

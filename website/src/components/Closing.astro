@@ -5,12 +5,13 @@ import { wordsHtml } from '~/lib/words';
 
 interface Props {
   locale: Locale;
+  currentPath?: string;
 }
 
-const { locale } = Astro.props;
+const { locale, currentPath = Astro.url.pathname } = Astro.props;
 const copy = t(locale);
 const year = new Date().getFullYear();
-const here = stripLocaleFromPath(Astro.url.pathname);
+const here = stripLocaleFromPath(currentPath);
 ---
 
 <footer class="closing" id="contact">

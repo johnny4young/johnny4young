@@ -7,7 +7,7 @@ import { join, relative, resolve } from 'node:path';
 const DIST_DIR = resolve(process.cwd(), 'dist');
 const HEADERS_PATH = join(DIST_DIR, '_headers');
 const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
-const JSON_LD_TYPE = 'application/ld+json';
+const DATA_SCRIPT_TYPES = new Set(['application/ld+json', 'speculationrules']);
 // The analytics beacon is only in the pages when its token was set at build
 // time, so its hosts are only allowed then.
 const BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js';
@@ -68,7 +68,7 @@ async function main() {
   if (htmlFiles.length === 0) {
     throw new Error(`No HTML files in ${DIST_DIR}: run astro build first.`);
   }
-  const jsonLdHashes = new Set();
+  const dataScriptHashes = new Set();
   const executableInlineScripts = [];
   let hasBeacon = false;
 
@@ -84,8 +84,8 @@ async function main() {
       }
 
       const type = getAttr(attrs, 'type')?.toLowerCase() ?? 'text/javascript';
-      if (type === JSON_LD_TYPE) {
-        jsonLdHashes.add(hashInlineScript(content));
+      if (DATA_SCRIPT_TYPES.has(type)) {
+        dataScriptHashes.add(hashInlineScript(content));
         continue;
       }
 
@@ -102,7 +102,7 @@ async function main() {
     process.exit(1);
   }
 
-  if (jsonLdHashes.size === 0 && !hasBeacon) {
+  if (dataScriptHashes.size === 0 && !hasBeacon) {
     console.log('[csp] Nothing to add to the policy.');
     return;
   }
@@ -111,7 +111,7 @@ async function main() {
   let found = false;
   const updated = headers.replace(/(Content-Security-Policy:\s*)([^\n]+)/, (_match, prefix, policy) => {
     found = true;
-    let next = addSources(policy, 'script-src', Array.from(jsonLdHashes).sort());
+    let next = addSources(policy, 'script-src', Array.from(dataScriptHashes).sort());
     if (hasBeacon) {
       for (const [directive, source] of Object.entries(BEACON_SOURCES)) {
         next = addSources(next, directive, [source]);
@@ -126,7 +126,7 @@ async function main() {
 
   await writeFile(HEADERS_PATH, updated);
   console.log(
-    `[csp] Added ${jsonLdHashes.size} JSON-LD hash source(s)${hasBeacon ? ' and the analytics hosts' : ''} to dist/_headers.`,
+    `[csp] Added ${dataScriptHashes.size} data script hash source(s)${hasBeacon ? ' and the analytics hosts' : ''} to dist/_headers.`,
   );
 }
 

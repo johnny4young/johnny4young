@@ -10,8 +10,12 @@
   }
 
   // The header gains its glass ground once the page moves.
+  var scrolled = false;
   function syncHeader() {
-    root.toggleAttribute('data-scrolled', window.scrollY > 8);
+    var next = window.scrollY > 8;
+    if (next === scrolled) return;
+    scrolled = next;
+    root.toggleAttribute('data-scrolled', scrolled);
   }
   window.addEventListener('scroll', syncHeader, { passive: true });
   syncHeader();
@@ -123,6 +127,7 @@
   document.addEventListener(
     'pointermove',
     function (event) {
+      if (event.pointerType !== 'mouse' || calm.matches) return;
       var target = event.target instanceof Element ? event.target.closest('.spot') : null;
       if (!target) return;
       if (!lit) window.requestAnimationFrame(placeLight);

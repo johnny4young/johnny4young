@@ -1,0 +1,113 @@
+---
+import Mark from '~/components/Mark.astro';
+import { SHIPPED } from '~/data/projects';
+import type { Locale } from '~/lib/i18n';
+import { cardHref } from '~/lib/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const reversed = [...SHIPPED].reverse();
+---
+
+<div class="band">
+  <!-- Each row repeats its names so the strip never runs out as it slides;
+       only the first run is exposed to assistive tech and the keyboard. -->
+  <div class="band__row">
+    {
+      [0, 1].map((run) =>
+        SHIPPED.map((p) => (
+          <a href={cardHref(p, locale)} style={`--c:${p.color}`} tabindex={run ? -1 : undefined} aria-hidden={run ? 'true' : undefined}>
+            <Mark project={p} size={48} />
+            <span>{p.short ?? p.name}</span>
+          </a>
+        )),
+      )
+    }
+  </div>
+  <div class="band__row band__row--out" aria-hidden="true">
+    {
+      [0, 1].map(() =>
+        reversed.map((p) => (
+          <a href={cardHref(p, locale)} style={`--c:${p.color}`} tabindex="-1">
+            <Mark project={p} size={48} />
+            <span>{p.short ?? p.name}</span>
+          </a>
+        )),
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .band {
+    overflow: hidden;
+    padding-top: clamp(36px, 5vw, 64px);
+    background: var(--color-paper);
+  }
+  .band__row {
+    display: flex;
+    align-items: center;
+    gap: clamp(22px, 3vw, 44px);
+    width: max-content;
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 7.4vw, 6.5rem);
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    will-change: transform;
+  }
+  a {
+    --c: var(--color-accent);
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(12px, 1.6vw, 22px);
+    transition: color 0.25s;
+  }
+  a :global(.icon),
+  a :global(.glyph) {
+    transition: transform 0.35s var(--ease);
+  }
+  a :global(.icon) {
+    width: 0.62em;
+    height: 0.62em;
+  }
+  /* The glyph sizes itself inline in px; here it has to follow the type. */
+  a :global(.glyph) {
+    width: 3.1em !important;
+    height: 3.1em !important;
+    font-size: 0.2em !important;
+  }
+  a:hover {
+    color: color-mix(in srgb, var(--c) 75%, var(--color-ink));
+  }
+  a:hover :global(.icon),
+  a:hover :global(.glyph) {
+    transform: rotate(-8deg) scale(1.15);
+  }
+  .band__row--out {
+    margin-left: -18%;
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-ink) 26%, transparent);
+  }
+  .band__row--out a:hover {
+    color: transparent;
+    -webkit-text-stroke-color: var(--color-ink);
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .band__row {
+        animation: slideL linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+      .band__row--out {
+        animation-name: slideR;
+      }
+    }
+  }
+</style>

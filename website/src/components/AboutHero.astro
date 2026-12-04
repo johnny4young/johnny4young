@@ -1,0 +1,159 @@
+---
+import { COUNTS } from '~/data/projects';
+import { SITE } from '~/lib/site';
+import { fill, type Locale, t } from '~/lib/i18n';
+import { wordsHtml } from '~/lib/words';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale).about;
+const facts = [
+  [copy.card.name, SITE.name],
+  [copy.card.role, copy.card.roleValue],
+  [copy.card.langs, SITE.stack.join(' · ')],
+  [copy.card.published, fill(copy.card.publishedValue, COUNTS)],
+  ['GitHub', copy.card.since],
+];
+---
+
+<section class="about-hero aurora">
+  <div class="wrap">
+    <div data-enter>
+      <h1 data-words set:html={wordsHtml(copy.h1, 'hl')} />
+      <div class="bio">
+        {copy.bio.map((paragraph) => <p set:html={paragraph} />)}
+      </div>
+    </div>
+    <div class="idcard" data-enter-show>
+      <div class="idcard__mark" role="img" aria-label="~/iv">
+        <p aria-hidden="true"><span class="tilde">~/</span>iv<i class="cursor"></i></p>
+      </div>
+      <dl>
+        {
+          facts.map(([term, value]) => (
+            <>
+              <dt>{term}</dt>
+              <dd>{value}</dd>
+            </>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-hero {
+    --aurora:
+      radial-gradient(34% 56% at 88% 12%, color-mix(in srgb, var(--color-accent) 40%, transparent), transparent 70%),
+      radial-gradient(26% 40% at 6% 90%, color-mix(in srgb, #43d267 16%, transparent), transparent 70%);
+    padding-top: calc(var(--nav) + clamp(48px, 7vw, 88px));
+    padding-bottom: clamp(72px, 9vw, 112px);
+  }
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(2.5rem, 5.2vw, 4.5rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+  .bio {
+    display: grid;
+    gap: 16px;
+    max-width: 33em;
+    margin-top: 30px;
+    color: var(--color-ink-2);
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+  .bio :global(b) {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .idcard {
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--color-paper);
+    box-shadow: 0 0 0 1px var(--color-line), 0 24px 60px rgba(12, 16, 23, 0.1);
+    transition: transform 0.4s var(--ease);
+  }
+  .idcard:hover {
+    transform: translateY(-4px) rotate(-0.6deg);
+  }
+  .idcard__mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    height: 210px;
+    background: var(--color-ink);
+  }
+  .idcard__mark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 90% at 80% 20%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 70%);
+  }
+  .idcard__mark p {
+    position: relative;
+    display: flex;
+    align-items: center;
+    color: var(--color-night-ink);
+    font-family: var(--font-mono);
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  .tilde {
+    color: var(--color-night-muted);
+  }
+  .idcard__mark .cursor {
+    width: 30px;
+    height: 56px;
+    margin-left: 14px;
+    border-radius: 4px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 22px;
+    padding: 16px 26px 22px;
+    font-size: 15px;
+  }
+  dt {
+    padding: 10px 0;
+    color: var(--color-ink-3);
+  }
+  dd {
+    padding: 10px 0;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  @media (max-width: 1023px) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  @media (max-width: 699px) {
+    .idcard__mark {
+      height: 170px;
+    }
+    .idcard__mark p {
+      font-size: 52px;
+    }
+    .idcard__mark .cursor {
+      width: 24px;
+      height: 46px;
+    }
+  }
+</style>

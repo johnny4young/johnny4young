@@ -1,0 +1,139 @@
+/* All motion in one place: what plays on load, what follows the scroll, and the
+   switch that turns every bit of it off. */
+
+@keyframes blink {
+  0%, 45% { opacity: 1; }
+  50%, 95% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes drift {
+  to { transform: translate3d(-4%, 3%, 0) scale(1.1) rotate(4deg); }
+}
+@keyframes prog {
+  to { transform: scaleX(1); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes word {
+  from { opacity: 0; filter: blur(12px); transform: translateY(0.4em) rotate(3deg); }
+}
+@keyframes mark {
+  from { background-size: 0% 100%; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scaleY(0.2); }
+}
+@keyframes show {
+  from { opacity: 0; transform: translateY(40px) scale(0.96); }
+}
+@keyframes winIn {
+  from { opacity: 0.3; transform: translateY(56px) rotateX(14deg) scale(0.94); }
+}
+@keyframes textIn {
+  from { opacity: 0.2; transform: translateY(10px); }
+}
+@keyframes vtOut {
+  to { opacity: 0; transform: translateY(-14px) scale(0.99); filter: blur(6px); }
+}
+@keyframes vtIn {
+  from { opacity: 0; transform: translateY(22px) scale(0.99); filter: blur(6px); }
+}
+@keyframes slideL {
+  from { transform: translateX(2%); }
+  to { transform: translateX(-22%); }
+}
+@keyframes slideR {
+  from { transform: translateX(-6%); }
+  to { transform: translateX(18%); }
+}
+@keyframes headIn {
+  from { opacity: 0.1; transform: translateY(44px); filter: blur(8px); }
+}
+@keyframes deal {
+  from { opacity: 0.3; transform: translate(var(--tx, 0), var(--ty, 90px)) rotate(var(--rx, 0deg)) scale(0.92); }
+}
+@keyframes winRise {
+  from { transform: translateY(110px); }
+}
+@keyframes wordIn {
+  from { opacity: 0.15; transform: translateY(28px); }
+}
+@keyframes litUp {
+  from { --lit: 0; }
+  to { --lit: 13; }
+}
+@keyframes lineIn {
+  from { opacity: 0.15; transform: translateX(-18px); }
+}
+
+/* Pages hand over to each other with a short lift and blur. */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* On load: the first screen arrives in order, the headline word by word. */
+  [data-enter] > * {
+    animation: rise 0.8s var(--ease) backwards;
+  }
+  [data-enter] > *:nth-child(2) { animation-delay: 0.08s; }
+  [data-enter] > *:nth-child(3) { animation-delay: 0.5s; }
+  [data-enter] > *:nth-child(4) { animation-delay: 0.62s; }
+  [data-enter] > *:nth-child(5) { animation-delay: 0.74s; }
+  [data-enter] > [data-words] {
+    animation: none;
+  }
+  [data-words] .wd {
+    animation: word 0.75s var(--ease) backwards;
+    animation-delay: calc(var(--i) * 75ms + 120ms);
+  }
+  [data-words] .hl {
+    animation: mark 0.7s 0.8s var(--ease) backwards;
+  }
+  [data-words] .cursor {
+    animation: pop 0.3s 1s var(--ease) backwards, blink 1.2s 1.3s steps(1) infinite;
+  }
+  [data-enter-show] {
+    animation: show 1s 0.25s var(--ease) backwards;
+  }
+
+  ::view-transition-old(root) {
+    animation: vtOut 0.22s ease both;
+  }
+  ::view-transition-new(root) {
+    animation: vtIn 0.45s var(--ease) both;
+  }
+}
+
+/* Tied to the scroll. Without the API everything simply sits at rest. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .head h2,
+    [data-scroll-head] {
+      animation: headIn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+    [data-lit] {
+      animation: litUp linear both;
+      animation-timeline: view();
+      animation-range: cover 3% cover 30%;
+    }
+    [data-lit] .wd {
+      opacity: clamp(0.16, calc(var(--lit) - var(--i)), 1);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  @view-transition {
+    navigation: none;
+  }
+}

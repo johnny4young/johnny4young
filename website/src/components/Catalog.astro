@@ -1,0 +1,97 @@
+---
+import ProjectCard from '~/components/ProjectCard.astro';
+import { GROUP_COLS, GROUPS, PROJECTS } from '~/data/projects';
+import { type Locale, t } from '~/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale).projects;
+// How wide a card's picture is drawn at each column count, for the image `sizes`.
+const SIZES: Record<number, string> = {
+  1: '(max-width: 1023px) 100vw, 700px',
+  2: '(max-width: 699px) 100vw, 620px',
+  3: '(max-width: 699px) 100vw, (max-width: 1023px) 50vw, 420px',
+  4: '320px',
+};
+---
+
+<section>
+  <div class="wrap catalog">
+    {
+      GROUPS.map((group) => {
+        const cols = GROUP_COLS[group];
+        return (
+          <div class="group" data-group={group}>
+            <h2 data-scroll-head>{copy.groups[group]}</h2>
+            <div class:list={['grid', cols === 1 && 'grid--one']} style={`--cols:${cols}`}>
+              {PROJECTS.filter((p) => p.group === group).map((p) => (
+                <ProjectCard locale={locale} project={p} ground={cols === 3 ? 210 : 290} sizes={SIZES[cols]} />
+              ))}
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
+
+<style>
+  .catalog {
+    display: grid;
+    gap: clamp(48px, 6vw, 80px);
+    padding-bottom: clamp(72px, 9vw, 120px);
+  }
+  h2 {
+    margin-bottom: 22px;
+    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+    letter-spacing: -0.03em;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    gap: 20px;
+  }
+  /* A group with one project gets a wide card, picture on the right. */
+  .grid--one :global(.card) {
+    flex-direction: row;
+  }
+  .grid--one :global(.card__ground) {
+    order: 2;
+    width: 55%;
+    height: auto;
+    min-height: 340px;
+  }
+  .grid--one :global(.card__body) {
+    justify-content: center;
+    padding: 36px;
+  }
+  .grid--one :global(.card__actions) {
+    margin-top: 8px;
+  }
+
+  @media (max-width: 1023px) {
+    .grid {
+      grid-template-columns: repeat(min(var(--cols, 2), 2), minmax(0, 1fr));
+    }
+    .grid--one :global(.card) {
+      flex-direction: column;
+    }
+    .grid--one :global(.card__ground) {
+      order: 0;
+      width: auto;
+      height: 290px;
+      min-height: 0;
+    }
+    .grid--one :global(.card__body) {
+      padding: 24px 26px 26px;
+    }
+  }
+  @media (max-width: 699px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,5 @@
+# Cloudflare Pages project for the personal site. The project and its domain
+# are created by hand in Cloudflare; this file only names the build output.
+name = "johnny4young-web"
+compatibility_date = "2024-09-01"
+pages_build_output_dir = "dist"

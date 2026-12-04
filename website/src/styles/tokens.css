@@ -1,0 +1,46 @@
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "tailwindcss";
+
+/* A bright product site. The dark ~/iv mark is the one object carried over from
+   the terminal identity; every product brings its own colour through --c. */
+@theme {
+  --color-bg: #f5f7fa;
+  --color-paper: #ffffff;
+  --color-ink: #0c1017;
+  --color-ink-2: #3b4554;
+  --color-ink-3: #667085;
+  --color-line: #e1e6ed;
+  --color-accent: #67e8f9;
+  --color-night: #080b11;
+  --color-night-line: #1f2937;
+  --color-night-ink: #e5e7eb;
+  --color-night-muted: #6b7280;
+
+  --font-display: "Bricolage Grotesque Variable", "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:root {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --gutter: clamp(20px, 4vw, 48px);
+  --wrap: 1200px;
+  --nav: 68px;
+  --r: 24px;
+  color-scheme: light;
+}
+
+/* Typed so a product colour can fade into the next, and a headline can light
+   up one word at a time. */
+@property --c {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #67e8f9;
+}
+@property --lit {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 99;
+}

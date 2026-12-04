@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import { shot } from '~/lib/shots';
+
+interface Props {
+  stem: string;
+  alt: string;
+  /** How wide the window is drawn, as a `sizes` value. */
+  sizes: string;
+  eager?: boolean;
+}
+
+const { stem, alt, sizes, eager = false } = Astro.props;
+---
+
+<div class="win">
+  <Image
+    src={shot(stem)}
+    alt={alt}
+    widths={[480, 800, 1200]}
+    sizes={sizes}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+  />
+</div>

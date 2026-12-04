@@ -1,0 +1,51 @@
+---
+import { type Locale, t } from '~/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale).about;
+---
+
+<section class="section section--paper">
+  <div class="wrap two">
+    {
+      [copy.client, copy.how].map((block) => (
+        <div>
+          <h2 data-scroll-head>{block.h2}</h2>
+          <ul>
+            {block.items.map((item) => <li set:html={item} />)}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .two {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px clamp(32px, 5vw, 72px);
+  }
+  h2 {
+    margin-bottom: 22px;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+  }
+  li {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-ink-2);
+  }
+  li :global(b) {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  @media (max-width: 699px) {
+    .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

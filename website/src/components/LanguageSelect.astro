@@ -1,0 +1,68 @@
+---
+import { LOCALES, type Locale, switchLocalePath, t } from '~/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+}
+
+const { locale, currentPath } = Astro.props;
+const copy = t(locale);
+---
+
+<div class="lang" role="group" aria-label={copy.common.languageSelect}>
+  {
+    LOCALES.map((item) => (
+      <a
+        href={switchLocalePath(currentPath, item.code)}
+        hreflang={item.htmlLang}
+        lang={item.htmlLang}
+        title={item.label}
+        aria-current={item.code === locale ? 'true' : undefined}
+      >
+        {item.shortLabel}
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .lang {
+    display: inline-flex;
+    margin-left: 6px;
+    padding: 3px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    min-width: 38px;
+    padding: 0 10px;
+    border-radius: 999px;
+    color: var(--color-ink-3);
+    transition: color 0.15s, background 0.15s;
+  }
+  a:hover {
+    color: var(--color-ink);
+  }
+  a[aria-current] {
+    background: var(--color-paper);
+    box-shadow: 0 1px 2px rgba(12, 16, 23, 0.12);
+    color: var(--color-ink);
+  }
+  /* On a phone only the other language shows: it is the one worth tapping. */
+  @media (max-width: 699px) {
+    a {
+      height: 38px;
+      min-width: 42px;
+    }
+    a[aria-current] {
+      display: none;
+    }
+  }
+</style>

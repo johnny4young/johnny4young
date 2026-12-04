@@ -1,0 +1,44 @@
+---
+import { type Locale, localizePath, t } from '~/lib/i18n';
+import { wordsHtml } from '~/lib/words';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale).notFound;
+---
+
+<section class="lost aurora">
+  <div class="wrap" data-enter>
+    <h1 data-words set:html={wordsHtml(copy.h1, 'hl')} />
+    <p class="lead">{copy.lead}</p>
+    <a class="btn btn--primary" href={localizePath(locale, '/projects')}>
+      {copy.cta}<span class="arr" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .lost {
+    --aurora: radial-gradient(36% 80% at 86% 10%, color-mix(in srgb, var(--color-accent) 40%, transparent), transparent 70%);
+    display: flex;
+    align-items: center;
+    min-height: 78svh;
+    padding-top: calc(var(--nav) + 48px);
+    padding-bottom: 72px;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 6.4vw, 5.5rem);
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+  }
+  .lead {
+    margin-top: 22px;
+  }
+  .btn {
+    margin-top: 32px;
+  }
+</style>

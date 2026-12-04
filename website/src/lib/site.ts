@@ -1,8 +1,9 @@
-import { SITE_URL } from '../../site.config.mjs';
+import { CONTACT_EMAIL, SITE_URL } from '../../site.config.mjs';
 
 /** Site-wide constants: the address, the name and where to reach the author. */
 export const SITE = {
   url: SITE_URL,
+  email: CONTACT_EMAIL,
   name: 'Johnny IV Young',
   jobTitle: 'Software developer',
   githubSince: 2009,

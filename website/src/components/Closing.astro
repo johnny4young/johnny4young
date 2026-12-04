@@ -18,7 +18,8 @@ const here = stripLocaleFromPath(Astro.url.pathname);
     <p class="closing__mark" aria-hidden="true"><span class="tilde">~/</span>iv<i class="cursor"></i></p>
     <h2 data-lit set:html={wordsHtml(copy.close.h2, 'c')} />
     <div class="closing__links">
-      <a class="btn btn--cyan" href={SITE.social.x}>{copy.close.x}<span class="arr" aria-hidden="true">↗</span></a>
+      <a class="btn btn--cyan" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <a class="btn btn--line" href={SITE.social.x}>{copy.close.x}<span class="arr" aria-hidden="true">↗</span></a>
       <a class="btn btn--line" href={SITE.social.linkedin}>{copy.close.linkedin}<span class="arr" aria-hidden="true">↗</span></a>
       <a class="btn btn--line" href={SITE.social.github}>{copy.close.github}<span class="arr" aria-hidden="true">↗</span></a>
     </div>

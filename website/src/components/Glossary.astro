@@ -1,0 +1,165 @@
+---
+import Mark from '~/components/Mark.astro';
+import { NAMED } from '~/data/projects';
+import { type Locale, t } from '~/lib/i18n';
+import { cardHref } from '~/lib/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale);
+---
+
+<section class="section">
+  <div class="wrap">
+    <div class="head">
+      <h2>{copy.about.names.h2}</h2>
+      <p class="lead">{copy.about.names.lead}</p>
+    </div>
+    <ul class="words" role="list">
+      {
+        NAMED.map((p) => (
+          <li class="word" style={`--c:${p.color}`}>
+            <Mark project={p} size={44} />
+            <div class="w">
+              <h3><a href={cardHref(p, locale)} lang="es"><span>{p.name.toLowerCase()}</span></a></h3>
+              <small><span lang="es-fonipa">{p.word?.ipa}</span> · {p.word?.pos}</small>
+            </div>
+            <p class="m"><i>{copy.common.glossAbbr}</i><span lang="en">{p.word?.gloss}</span></p>
+            <p class="d">{p.need[locale]}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .words {
+    margin-top: clamp(28px, 4vw, 44px);
+  }
+  .word {
+    --c: var(--color-accent);
+    position: relative;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+    gap: 16px 28px;
+    align-items: center;
+    margin-inline: -20px;
+    padding: 22px 20px;
+    border-radius: 22px;
+    transition: background 0.25s;
+  }
+  /* A hairline between rows, hidden around the row under the pointer. */
+  .word + .word::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 20px;
+    left: 20px;
+    height: 1px;
+    background: var(--color-line);
+  }
+  .word:hover {
+    background: color-mix(in srgb, var(--c) 14%, #fff);
+  }
+  .word:hover::before,
+  .word:hover + .word::before {
+    opacity: 0;
+  }
+  .word > :global(.icon),
+  .word > :global(.glyph) {
+    transition: transform calc(0.4s * var(--motion)) var(--ease);
+  }
+  .word:hover > :global(.icon),
+  .word:hover > :global(.glyph) {
+    transform: rotate(-8deg) scale(1.12);
+  }
+  .w {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 0.5rem + 4.59vw, 4.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  /* Transform lives on inner spans, not .w or h3, so a::after still covers the whole row. */
+  .w a span,
+  .w small {
+    display: inline-block;
+    transition: transform calc(0.4s * var(--motion)) var(--ease);
+  }
+  .word:hover .w a span,
+  .word:hover .w small {
+    transform: translateX(10px);
+  }
+  .w h3 {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .w small {
+    color: var(--color-ink-3);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .w a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .m {
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: clamp(1rem, 0.5rem + 0.87vw, 1.1875rem);
+    font-style: italic;
+  }
+  .m i {
+    margin-right: 8px;
+    color: var(--color-ink-3);
+    font-size: 0.8em;
+  }
+  .d {
+    color: var(--color-ink-2);
+    font-size: 0.9688rem;
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .w a span,
+      .w small {
+        animation-name: wordIn;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 30%;
+      }
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .word {
+      grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .d {
+      grid-column: 2 / -1;
+    }
+  }
+  @media (max-width: 699px) {
+    .word {
+      grid-template-columns: 40px minmax(0, 1fr);
+      margin-inline: -12px;
+      padding-inline: 12px;
+    }
+    .m,
+    .d {
+      grid-column: 2;
+    }
+  }
+</style>

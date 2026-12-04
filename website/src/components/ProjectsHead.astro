@@ -1,0 +1,106 @@
+---
+import { COUNTS, GROUPS, PROJECTS } from '~/data/projects';
+import { fill, type Locale, t } from '~/lib/i18n';
+import { wordsHtml } from '~/lib/words';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale).projects;
+const filters = ['all', ...GROUPS] as const;
+const countOf = (filter: (typeof filters)[number]) =>
+  filter === 'all' ? PROJECTS.length : PROJECTS.filter((p) => p.group === filter).length;
+---
+
+<section class="page-head aurora" id="top">
+  <div class="wrap" data-enter>
+    <h1 data-words set:html={wordsHtml(copy.h1, 'hl')} />
+    <p class="lead">{fill(copy.lead, COUNTS)}</p>
+    <!-- The row keeps its place while site.js wires it, so nothing below jumps;
+         without scripts it is taken out and every group stays listed. -->
+    <noscript><style is:inline>.chips{display:none}</style></noscript>
+    <search class="chips" aria-label={copy.filterAria} data-filters data-pending>
+      {
+        filters.map((filter) => (
+          <button type="button" data-filter={filter} aria-pressed={filter === 'all' ? 'true' : 'false'}>
+            {copy.filters[filter]}
+            <span>{countOf(filter)}</span>
+          </button>
+        ))
+      }
+    </search>
+  </div>
+</section>
+
+<style>
+  .page-head {
+    --aurora:
+      radial-gradient(36% 80% at 86% 10%, color-mix(in srgb, var(--color-accent) 40%, transparent), transparent 70%),
+      radial-gradient(24% 60% at 58% 0%, color-mix(in srgb, #7da1f6 26%, transparent), transparent 70%);
+    padding-top: calc(var(--nav) + clamp(48px, 7vw, 88px));
+    padding-bottom: clamp(28px, 4vw, 44px);
+  }
+  h1 {
+    max-width: 11em;
+    font-size: clamp(2.75rem, 0.5rem + 5.82vw, 5.5rem);
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+  }
+  .lead {
+    margin-top: 22px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+    font-size: 0.9062rem;
+    font-weight: 600;
+  }
+  .chips[data-pending] {
+    visibility: hidden;
+  }
+  button {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--color-paper);
+    box-shadow: 0 0 0 1px var(--color-line);
+    color: var(--color-ink-2);
+    transition: color 0.15s, box-shadow 0.15s, background 0.2s, transform calc(0.2s * var(--motion)) var(--ease);
+  }
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 28%, var(--color-line));
+    color: var(--color-ink);
+  }
+  button:active {
+    transform: translateY(1px) scale(0.97);
+  }
+  button[aria-pressed="true"] {
+    background: var(--color-ink);
+    box-shadow: none;
+    color: #fff;
+  }
+  button span {
+    margin-left: 7px;
+    color: var(--color-ink-3);
+    font-weight: 500;
+  }
+  button[aria-pressed="true"] span {
+    color: color-mix(in srgb, #fff 70%, transparent);
+  }
+  /* Forced colours drop fills and shadows: draw the chip and its state. */
+  @media (forced-colors: active) {
+    button {
+      border: 1px solid ButtonText;
+    }
+    button[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+</style>

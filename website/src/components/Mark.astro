@@ -1,0 +1,29 @@
+---
+import type { Project } from '~/data/projects';
+
+interface Props {
+  project: Project;
+  size: number;
+}
+
+const { project, size } = Astro.props;
+const glyph = project.glyph ?? project.name.slice(0, 2).toLowerCase();
+const ratio = glyph.length > 2 ? 0.32 : 0.38;
+---
+
+{
+  project.icon ? (
+    <img
+      class:list={['icon', project.iconPad && 'icon--pad']}
+      src={`/icons/${project.icon}`}
+      width={size}
+      height={size}
+      alt=""
+      style={project.iconPad ? `--size:${size}px` : undefined}
+    />
+  ) : (
+    <span class="glyph" style={`--size:${size}px;--k:${ratio}`} aria-hidden="true">
+      {glyph}
+    </span>
+  )
+}

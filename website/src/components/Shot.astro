@@ -1,0 +1,32 @@
+---
+import { Picture } from 'astro:assets';
+import { shot } from '~/lib/shots';
+
+interface Props {
+  stem: string;
+  alt: string;
+  /** How wide the window is drawn, as a `sizes` value. */
+  sizes: string;
+  /**
+   * `high` for the one image a page opens on, `eager` for others on its first
+   * screen, `low` for images there but hidden until asked for. Leave out for
+   * anything further down the page.
+   */
+  priority?: 'high' | 'eager' | 'low';
+}
+
+const { stem, alt, sizes, priority } = Astro.props;
+---
+
+<div class="win">
+  <Picture
+    src={shot(stem)}
+    alt={alt}
+    widths={[480, 800, 1200]}
+    formats={['avif']}
+    fallbackFormat="webp"
+    sizes={sizes}
+    loading={priority === 'high' || priority === 'eager' ? 'eager' : 'lazy'}
+    fetchpriority={priority === 'eager' ? undefined : priority}
+  />
+</div>

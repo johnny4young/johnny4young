@@ -1,0 +1,101 @@
+---
+import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
+import textFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import { versioned } from '~/lib/assets';
+import '~/styles/tokens.css';
+import '~/styles/global.css';
+import '~/styles/motion.css';
+import Header from '~/components/Header.astro';
+import Closing from '~/components/Closing.astro';
+import { SITE } from '~/lib/site';
+import { alternateLinks, canonicalUrl, getLocaleMeta, type Locale } from '~/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { locale, title, description, noindex = false } = Astro.props;
+const localeMeta = getLocaleMeta(locale);
+const canonicalHref = canonicalUrl(locale, Astro.url.pathname);
+const alternates = alternateLinks(Astro.url.pathname);
+const navPath = noindex ? '/' : Astro.url.pathname;
+const ogImage = new URL('/og.png', SITE.url).toString();
+const cfAnalytics = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined;
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  url: SITE.url,
+  jobTitle: SITE.jobTitle,
+  email: SITE.email,
+  sameAs: Object.values(SITE.social),
+};
+const speculationRules = {
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: '/*' },
+          { not: { href_matches: '/github' } },
+          { not: { href_matches: '/x' } },
+          { not: { href_matches: '/linkedin' } },
+          { not: { href_matches: '/brew' } },
+        ],
+      },
+      eagerness: 'moderate',
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang={localeMeta.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="text-scale" content="scale" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {!noindex && <link rel="canonical" href={canonicalHref} />}
+    {!noindex && alternates.map((alternate) => <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />)}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalHref} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={localeMeta.ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="theme-color" content="#f5f7fa" />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script is:inline type="speculationrules" set:html={JSON.stringify(speculationRules)} />
+    <link rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={textFont} crossorigin />
+    <!-- A page coming in through a view transition is shown once its first screen is parsed. -->
+    <link rel="expect" href="#top" blocking="render" />
+    <script is:inline defer src={versioned('/scripts/site.js')}></script>
+  </head>
+  <body>
+    <Header locale={locale} currentPath={navPath} />
+    <main id="main">
+      <slot />
+    </main>
+    <Closing locale={locale} currentPath={navPath} />
+    {cfAnalytics && (
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" data-cf-beacon={JSON.stringify({ token: cfAnalytics })} />
+    )}
+  </body>
+</html>

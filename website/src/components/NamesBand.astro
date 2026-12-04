@@ -1,0 +1,123 @@
+---
+import Mark from '~/components/Mark.astro';
+import { SHIPPED } from '~/data/projects';
+import type { Locale } from '~/lib/i18n';
+import { cardHref } from '~/lib/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const reversed = [...SHIPPED].reverse();
+---
+
+<div class="band">
+  <!-- Each row repeats its names so the strip never runs out on a very wide
+       screen. Only the first run of the first row is real navigation; the
+       repeats are inert, so they stay out of the keyboard's and a reader's way. -->
+  <div class="band__row">
+    {
+      SHIPPED.map((p) => (
+        <a href={cardHref(p, locale)} style={`--c:${p.color}`}>
+          <Mark project={p} size={48} />
+          <span>{p.short ?? p.name}</span>
+        </a>
+      ))
+    }
+    <div class="band__run" inert>
+      {
+        SHIPPED.map((p) => (
+          <a href={cardHref(p, locale)}>
+            <Mark project={p} size={48} />
+            <span>{p.short ?? p.name}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+  <div class="band__row band__row--out" inert>
+    {
+      [0, 1].map(() =>
+        reversed.map((p) => (
+          <a href={cardHref(p, locale)}>
+            <Mark project={p} size={48} />
+            <span>{p.short ?? p.name}</span>
+          </a>
+        )),
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .band {
+    overflow: clip;
+    padding-top: clamp(36px, 5vw, 64px);
+    background: var(--color-paper);
+  }
+  .band__row {
+    display: flex;
+    align-items: center;
+    gap: clamp(22px, 3vw, 44px);
+    width: max-content;
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 0.5rem + 6.83vw, 6.5rem);
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    will-change: transform;
+  }
+  .band__run {
+    display: contents;
+  }
+  a {
+    --c: var(--color-accent);
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(12px, 1.6vw, 22px);
+    transition: color 0.25s;
+  }
+  a :global(.icon),
+  a :global(.glyph) {
+    transition: transform calc(0.35s * var(--motion)) var(--ease);
+  }
+  a :global(.icon) {
+    width: 0.62em;
+    height: 0.62em;
+  }
+  /* Here the glyph follows the type instead of the size Mark gives it. */
+  a :global(.glyph) {
+    width: 3.1em;
+    height: 3.1em;
+    font-size: 0.2em;
+  }
+  a:hover {
+    color: color-mix(in srgb, var(--c) 75%, var(--color-ink));
+  }
+  a:hover :global(.icon),
+  a:hover :global(.glyph) {
+    transform: rotate(-8deg) scale(1.15);
+  }
+  .band__row--out {
+    margin-left: -18%;
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-ink) 26%, transparent);
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .band__row {
+        animation-name: slideL;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+      .band__row--out {
+        animation-name: slideR;
+      }
+    }
+  }
+</style>

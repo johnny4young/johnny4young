@@ -1,0 +1,435 @@
+---
+import Mark from '~/components/Mark.astro';
+import Shot from '~/components/Shot.astro';
+import { COUNTS, FEATURED, primaryUrl, SHIPPED } from '~/data/projects';
+import { SITE } from '~/lib/site';
+import { fill, type Locale, localizePath, t } from '~/lib/i18n';
+import { shotAlt, visitLabel } from '~/lib/links';
+import { wordsHtml } from '~/lib/words';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale);
+const first = FEATURED[0];
+---
+
+<section class="hero aurora" id="top" data-hero style={`--c:${first.color}`}>
+  <div class="wrap">
+    <div data-enter>
+      <p class="who">
+        <img src="/favicon.svg" width="28" height="28" alt="" />
+        <span><b>{SITE.name}</b> · {copy.hero.role}</span>
+      </p>
+      <h1 data-words>
+        <Fragment set:html={wordsHtml(copy.hero.h1, 'hl')} /><i class="cursor" aria-hidden="true"></i>
+      </h1>
+      <p class="lead">{copy.hero.lead}</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href={localizePath(locale, '/projects')}>
+          {copy.hero.cta1}<span class="arr" aria-hidden="true">↗</span>
+        </a>
+        <a class="btn btn--ghost" href={localizePath(locale, '/about')}>{copy.hero.cta2}</a>
+      </div>
+      <p class="hero__fact">{fill(copy.hero.fact, COUNTS)}</p>
+    </div>
+
+    <div class="hero__show" data-enter-show>
+      <div class="stage">
+        {
+          SHIPPED.map((p) => (
+            <div class="stage__panel" data-panel={p.id} hidden={p.id !== first.id}>
+              <div class="stage__top">
+                <Mark project={p} size={44} />
+                <div class="t">
+                  <p class="stage__name">
+                    {p.name}
+                    {p.word && locale === 'en' && <em class="gloss">{p.word.gloss}</em>}
+                  </p>
+                  <h2 class="stage__need">{p.need[locale]}</h2>
+                </div>
+                <a class="btn btn--primary btn--small" href={primaryUrl(p)}>
+                  {visitLabel(p, locale)}<span class="arr" aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <div class="stage__body">
+                {p.shot ? (
+                  <Shot
+                    stem={p.shot}
+                    alt={shotAlt(p, locale)}
+                    sizes="(max-width: 1023px) 92vw, 640px"
+                    priority={p.id === first.id ? 'high' : 'low'}
+                  />
+                ) : (
+                  <div class="stage__big">
+                    <Mark project={p} size={148} />
+                  </div>
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="dock">
+        <div class="dock__bar" role="group" aria-label={copy.hero.dockAria} data-dock>
+          {
+            SHIPPED.map((p) => (
+              <button type="button" data-stage={p.id} data-color={p.color} aria-current={p.id === first.id ? 'true' : undefined} aria-label={p.name}>
+                <Mark project={p} size={36} />
+                <i class="prog" />
+              </button>
+            ))
+          }
+          <span class="dock__sep" />
+          <button type="button" class="dock__pause" data-pause aria-pressed="false" aria-label={copy.hero.pause}>
+            <svg class="pause" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="2.5" width="3.5" height="11" rx="1" /><rect x="9.5" y="2.5" width="3.5" height="11" rx="1" />
+            </svg>
+            <svg class="play" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M4.5 2.7v10.6a.6.6 0 0 0 .9.5l8.6-5.3a.6.6 0 0 0 0-1L5.4 2.2a.6.6 0 0 0-.9.5Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --aurora:
+      radial-gradient(34% 44% at 84% 16%, color-mix(in srgb, var(--c) 50%, transparent), transparent 70%),
+      radial-gradient(30% 40% at 60% 92%, color-mix(in srgb, var(--color-accent) 38%, transparent), transparent 70%),
+      radial-gradient(28% 38% at 8% 78%, color-mix(in srgb, var(--c) 20%, transparent), transparent 70%);
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding-top: calc(var(--nav) + clamp(28px, 5vh, 56px));
+    padding-bottom: 40px;
+    transition: --c 0.8s ease;
+  }
+  .hero[data-paused]::before {
+    animation-play-state: paused;
+  }
+  .hero .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 4vw, 64px);
+    align-items: center;
+  }
+  .who {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px 6px 6px;
+    border-radius: 999px;
+    background: var(--color-paper);
+    box-shadow: 0 0 0 1px var(--color-line);
+    color: var(--color-ink-2);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .who img {
+    border-radius: 8px;
+  }
+  .who b {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  h1 {
+    margin-top: 24px;
+    font-size: clamp(2.75rem, 0.5rem + 5.14vw, 5.125rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+  h1 .cursor {
+    width: 0.4em;
+    height: 0.74em;
+    margin-left: 0.12em;
+    border-radius: 0.06em;
+    vertical-align: -0.04em;
+  }
+  .lead {
+    margin-top: 24px;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .hero__fact {
+    margin-top: 24px;
+    color: var(--color-ink-3);
+    font-size: 0.9062rem;
+    font-weight: 500;
+  }
+
+  .stage {
+    overflow: clip;
+    height: clamp(380px, 52vh, 470px);
+    border-radius: 28px;
+    background:
+      radial-gradient(70% 80% at 100% 0%, color-mix(in srgb, var(--c) 40%, #fff), transparent 72%),
+      color-mix(in srgb, var(--c) 15%, #fff);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--c) 24%, var(--color-line)),
+      0 30px 70px color-mix(in srgb, var(--c) 22%, transparent);
+  }
+  .stage__panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .stage__top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 24px 18px;
+  }
+  .t {
+    flex: 1;
+    min-width: 0;
+  }
+  .stage__name {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    color: var(--color-ink-2);
+    font-size: 0.8438rem;
+    font-weight: 600;
+  }
+  .stage__name em {
+    font-size: 0.7812rem;
+  }
+  .stage__need {
+    margin-top: 2px;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 0.5rem + 1.32vw, 1.625rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+  .stage__body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    perspective: 1400px;
+  }
+  .stage__body :global(.win) {
+    flex: 1;
+    min-height: 0;
+    margin: 0 0 0 24px;
+    border-right: 0;
+    border-radius: 12px 0 0 0;
+    transform-origin: 20% 100%;
+  }
+  .stage__big {
+    display: grid;
+    flex: 1;
+    place-items: center;
+  }
+  .stage__big :global(.icon),
+  .stage__big :global(.glyph) {
+    box-shadow: 0 24px 50px rgba(12, 16, 23, 0.22);
+  }
+
+  .dock {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+  }
+  .dock__bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    max-width: 100%;
+    padding: 6px;
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--color-paper) 78%, transparent);
+    box-shadow: 0 0 0 1px var(--color-line), 0 12px 30px rgba(12, 16, 23, 0.08);
+    backdrop-filter: blur(10px);
+  }
+  .dock button {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 44px;
+    min-height: 48px;
+    border-radius: 14px;
+  }
+  /* --s is the magnification site.js sets from the pointer's distance. */
+  .dock button[data-stage] {
+    --s: 1;
+    margin-inline: calc((var(--s) - 1) * 13px);
+    transform: translateY(calc((var(--s) - 1) * -16px)) scale(var(--s));
+    transform-origin: 50% 100%;
+    transition: transform calc(0.16s * var(--motion)) ease-out, margin calc(0.16s * var(--motion)) ease-out;
+  }
+  .dock button[data-stage]:active {
+    transform: scale(0.92);
+  }
+  .prog {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    overflow: clip;
+    width: 22px;
+    height: 3px;
+    margin-left: -11px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .prog::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .dock button[aria-current] .prog {
+    opacity: 1;
+  }
+  .hero__show:hover .prog::after,
+  .hero__show:has(:focus-visible:not([data-pause])) .prog::after {
+    animation-play-state: paused;
+  }
+  .hero[data-paused] .prog::after {
+    transform: scaleX(1);
+  }
+  .dock__sep {
+    align-self: stretch;
+    width: 1px;
+    margin: 8px 4px;
+    background: var(--color-line);
+  }
+  .dock__pause {
+    color: var(--color-ink-3);
+    transition: color 0.15s, background 0.15s, transform calc(0.15s * var(--motion));
+  }
+  .dock__pause:hover {
+    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+    color: var(--color-ink);
+  }
+  .dock__pause:active {
+    transform: scale(0.92);
+  }
+  .dock__pause .play,
+  .hero[data-paused] .dock__pause .pause {
+    display: none;
+  }
+  .hero[data-paused] .dock__pause .play {
+    display: block;
+  }
+
+  @media (forced-colors: active) {
+    .prog::after {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The hero's light keeps drifting: its pause control stops it. */
+    .hero::before {
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .hero:not([data-paused]) .dock button[aria-current] .prog::after {
+      animation: prog 4.6s linear forwards;
+    }
+    .stage__body :global(.win),
+    .stage__big > :global(*) {
+      animation: winIn 0.75s var(--ease);
+    }
+    .stage__top .t > *,
+    .stage__top > :global(.icon),
+    .stage__top > :global(.glyph) {
+      animation: textIn 0.5s var(--ease);
+    }
+    .stage__top .t > *:nth-child(2) {
+      animation-delay: 0.06s;
+      animation-fill-mode: backwards;
+    }
+  }
+  /* Nothing rotates when motion is off, so the pause control has no job. */
+  @media (prefers-reduced-motion: reduce) {
+    .dock__sep,
+    .dock__pause {
+      display: none;
+    }
+    .prog::after {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1180px) {
+    .dock__bar {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .dock__bar::-webkit-scrollbar {
+      display: none;
+    }
+    .dock .dock__pause {
+      position: sticky;
+      inset-inline-end: 0;
+      z-index: 1;
+      background: var(--color-paper);
+      box-shadow: 0 0 0 1px var(--color-line);
+    }
+  }
+  @media (max-width: 1023px) {
+    .hero {
+      min-height: 0;
+      padding-bottom: 56px;
+    }
+    .hero .wrap {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  @media (max-width: 699px) {
+    .stage {
+      height: 360px;
+      border-radius: 22px;
+    }
+    .stage__top {
+      padding: 18px 18px 14px;
+    }
+    .stage__top .btn {
+      display: none;
+    }
+    .stage__body :global(.win) {
+      margin-left: 18px;
+    }
+    .dock {
+      justify-content: flex-start;
+    }
+    .dock__bar {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .dock__bar::-webkit-scrollbar {
+      display: none;
+    }
+    /* The bar scrolls sideways here; the pause control stays in reach. */
+    .dock .dock__pause {
+      position: sticky;
+      inset-inline-end: 0;
+      z-index: 1;
+      background: var(--color-paper);
+      box-shadow: 0 0 0 1px var(--color-line);
+    }
+    .hero__actions .btn {
+      width: 100%;
+    }
+  }
+</style>

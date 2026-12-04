@@ -1,0 +1,131 @@
+---
+import { NAV, SITE } from '~/lib/site';
+import { type Locale, localizePath, stripLocaleFromPath, t } from '~/lib/i18n';
+import { wordsHtml } from '~/lib/words';
+
+interface Props {
+  locale: Locale;
+  currentPath?: string;
+}
+
+const { locale, currentPath = Astro.url.pathname } = Astro.props;
+const copy = t(locale);
+const year = new Date().getFullYear();
+const here = stripLocaleFromPath(currentPath);
+---
+
+<footer class="closing" id="contact">
+  <div class="wrap">
+    <p class="closing__mark" aria-hidden="true"><span class="tilde">~/</span>iv<i class="cursor"></i></p>
+    <h2 data-lit set:html={wordsHtml(copy.close.h2, 'c')} />
+    <div class="closing__links">
+      <a class="btn btn--cyan" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <a class="btn btn--line" href={SITE.social.x}>{copy.close.x}<span class="arr" aria-hidden="true">↗</span></a>
+      <a class="btn btn--line" href={SITE.social.linkedin}>{copy.close.linkedin}<span class="arr" aria-hidden="true">↗</span></a>
+      <a class="btn btn--line" href={SITE.social.github}>{copy.close.github}<span class="arr" aria-hidden="true">↗</span></a>
+    </div>
+    <div class="closing__legal">
+      <span>© {year} {SITE.name}</span>
+      {
+        NAV.map((item) => (
+          <a class="link" href={localizePath(locale, item.href)} aria-current={here === item.href ? 'page' : undefined}>
+            {copy.nav[item.key]}
+          </a>
+        ))
+      }
+      <a class="link" href={SITE.homebrewTap}>Homebrew</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .closing {
+    position: relative;
+    overflow: clip;
+    padding-top: clamp(80px, 10vw, 128px);
+    padding-bottom: 32px;
+    background: var(--color-ink);
+    color: #fff;
+  }
+  /* The page's ink ring would vanish on this ground. */
+  .closing :focus-visible {
+    outline-color: var(--color-accent);
+  }
+  .closing::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(45% 70% at 90% 0%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+  .closing__mark {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 1px solid var(--color-night-line);
+    border-radius: 14px;
+    background: var(--color-night);
+    color: var(--color-night-ink);
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .tilde {
+    color: var(--color-night-muted);
+  }
+  .closing__mark .cursor {
+    width: 12px;
+    height: 23px;
+    margin-left: 7px;
+    border-radius: 2px;
+  }
+  h2 {
+    max-width: 13em;
+    margin-top: 28px;
+    font-size: clamp(2.25rem, 0.5rem + 4.98vw, 4.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+  h2 :global(.c) {
+    color: var(--color-accent);
+  }
+  .closing__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: clamp(32px, 4vw, 48px);
+  }
+  .closing__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 24px;
+    margin-top: clamp(56px, 8vw, 96px);
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    color: #9ca3af;
+    font-size: 0.875rem;
+  }
+  .closing__legal .link {
+    color: #cbd2dc;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+  .closing__legal .link:hover,
+  .closing__legal .link[aria-current] {
+    color: #fff;
+  }
+  .closing__legal span:first-child {
+    margin-right: auto;
+  }
+  @media (max-width: 699px) {
+    .closing__links .btn {
+      width: 100%;
+    }
+    .closing__legal span:first-child {
+      width: 100%;
+    }
+  }
+</style>

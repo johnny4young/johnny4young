@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="blue" cx="86%" cy="12%" r="48%">
+      <stop offset="0" stop-color="#7da1f6" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#7da1f6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyan" cx="58%" cy="104%" r="46%">
+      <stop offset="0" stop-color="#67e8f9" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#67e8f9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#f5f7fa"/>
+  <rect width="1200" height="630" fill="url(#blue)"/>
+  <rect width="1200" height="630" fill="url(#cyan)"/>
+
+  <rect x="80" y="76" width="150" height="72" rx="18" fill="#0c1017"/>
+  <text x="102" y="125" font-family="'JetBrains Mono', Menlo, monospace" font-weight="700" font-size="36" fill="#6b7280">~/</text>
+  <text x="146" y="125" font-family="'JetBrains Mono', Menlo, monospace" font-weight="700" font-size="36" fill="#e5e7eb">iv</text>
+  <rect x="194" y="96" width="16" height="33" rx="3" fill="#67e8f9"/>
+  <text x="256" y="124" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="600" font-size="32" fill="#0c1017">Johnny IV Young</text>
+
+  <rect x="72" y="352" width="612" height="46" fill="#67e8f9"/>
+  <g font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="800" font-size="116" letter-spacing="-5" fill="#0c1017">
+    <text x="80" y="282">I build</text>
+    <text x="80" y="398">useful tools</text>
+    <text x="80" y="514">for people.</text>
+  </g>
+</svg>

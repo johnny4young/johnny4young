@@ -1,0 +1,175 @@
+---
+import Mark from '~/components/Mark.astro';
+import Shot from '~/components/Shot.astro';
+import { FEATURED, primaryUrl } from '~/data/projects';
+import { type Locale, t } from '~/lib/i18n';
+import { cardHref, shotAlt, visitLabel } from '~/lib/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale).feat;
+---
+
+<section class="section">
+  <div class="wrap">
+    <div class="head">
+      <h2>{copy.h2}</h2>
+      <p class="lead">{copy.lead}</p>
+    </div>
+    <div class="tiles">
+      {
+        FEATURED.map((p) => (
+          <article class="tile spot" style={`--c:${p.color}`}>
+            <div class="tile__head">
+              <p class="tile__id">
+                <Mark project={p} size={30} />
+                <span id={`feat-name-${p.id}`}>{p.name}</span>
+                {p.word && locale === 'en' && <em class="gloss">{p.word.gloss}</em>}
+              </p>
+              <h3>
+                <a class="tile__main" href={cardHref(p, locale)}>{p.need[locale]}</a>
+              </h3>
+            </div>
+            {p.shot && <Shot stem={p.shot} alt={shotAlt(p, locale)} sizes="(max-width: 699px) 100vw, (max-width: 1023px) 50vw, 720px" />}
+            <a class="btn btn--ghost btn--small tile__to" href={primaryUrl(p)} id={`feat-go-${p.id}`} aria-labelledby={`feat-go-${p.id} feat-name-${p.id}`}>
+              {visitLabel(p, locale)}<span class="arr" aria-hidden="true">↗</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .tile {
+    --c: var(--color-accent);
+    display: flex;
+    flex-direction: column;
+    grid-column: span 6;
+    overflow: clip;
+    height: 470px;
+    border-radius: 28px;
+    background:
+      radial-gradient(80% 70% at 100% 100%, color-mix(in srgb, var(--c) 36%, #fff), transparent 72%),
+      color-mix(in srgb, var(--c) 13%, #fff);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 20%, var(--color-line));
+    isolation: isolate;
+    transition: transform calc(0.3s * var(--motion)) var(--ease), box-shadow 0.3s;
+  }
+  /* 7/5 then 5/7, so no two rows split the same way. */
+  .tile:nth-child(4n + 1),
+  .tile:nth-child(4n + 4) {
+    grid-column: span 7;
+  }
+  .tile:nth-child(4n + 2),
+  .tile:nth-child(4n + 3) {
+    grid-column: span 5;
+  }
+  .tile:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--c) 50%, var(--color-line)),
+      0 26px 54px color-mix(in srgb, var(--c) 24%, transparent);
+  }
+  /* Flex item z-index stacks above .win and .spot::before without creating a
+     positioning containing block that would trap .tile__main::after. */
+  .tile__head {
+    z-index: 1;
+    padding: 28px 30px 0;
+  }
+  .tile__id {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-ink-2);
+    font-size: 0.9062rem;
+    font-weight: 600;
+  }
+  .tile__id em {
+    font-size: 0.8125rem;
+  }
+  h3 {
+    max-width: 15em;
+    margin-top: 14px;
+    font-size: clamp(1.5rem, 0.5rem + 1.72vw, 2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  /* The whole tile opens the project; the pill below goes to its own site. */
+  .tile__main::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .tile__main:focus-visible {
+    outline: none;
+  }
+  .tile:has(.tile__main:focus-visible) {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  .tile__to {
+    position: absolute;
+    bottom: 24px;
+    left: 30px;
+    z-index: 2;
+  }
+  .tile :global(.win) {
+    position: absolute;
+    inset: 186px -56px -30px 30px;
+    z-index: 0;
+    border-radius: 12px 0 0 0;
+  }
+  .tile :global(.win img) {
+    transform-origin: left top;
+    transition: transform calc(0.6s * var(--motion)) var(--ease);
+  }
+  .tile:hover :global(.win img) {
+    transform: scale(1.03);
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tile :global(.win) {
+        animation-name: winRise;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 42%;
+      }
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .tile:nth-child(n) {
+      grid-column: span 6;
+    }
+  }
+  @media (max-width: 699px) {
+    .tile:nth-child(n) {
+      grid-column: 1 / -1;
+      height: 430px;
+    }
+    .tile__head {
+      padding: 24px 22px 0;
+    }
+    .tile :global(.win) {
+      top: 200px;
+      left: 22px;
+    }
+    .tile__to {
+      left: 22px;
+    }
+  }
+</style>

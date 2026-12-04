@@ -1,0 +1,129 @@
+---
+import Mark from '~/components/Mark.astro';
+import { projectById } from '~/data/projects';
+import { type Locale, t } from '~/lib/i18n';
+import { cardHref } from '~/lib/links';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale).care;
+// The tool that proves each of the three points, in the dictionary's order.
+const proofs = ['gancho', 'portavoz', 'puntovivo'].map(projectById);
+---
+
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="head">
+      <h2>{copy.h2}</h2>
+      <p class="lead">{copy.lead}</p>
+    </div>
+    <div class="cares">
+      {
+        copy.items.map((item, index) => {
+          const p = proofs[index];
+          return (
+            <article class="care spot" style={`--c:${p.color}`}>
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+              <a href={cardHref(p, locale)}>
+                <Mark project={p} size={40} />
+                <span>
+                  {p.name}
+                  <span>{item.proof}</span>
+                </span>
+              </a>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .cares {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .care {
+    --c: var(--color-accent);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 320px;
+    padding: 32px;
+    border-radius: var(--r);
+    background: color-mix(in srgb, var(--c) 11%, var(--color-bg));
+  }
+  .care > * {
+    position: relative;
+    z-index: 1;
+  }
+  h3 {
+    font-size: clamp(1.625rem, 0.5rem + 1.84vw, 2.125rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .care p {
+    color: var(--color-ink-2);
+  }
+  .care a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding: 10px 14px 10px 10px;
+    border-radius: 16px;
+    background: var(--color-paper);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 24%, var(--color-line));
+    font-size: 0.9062rem;
+    font-weight: 600;
+    line-height: 1.3;
+    transition: transform calc(0.2s * var(--motion)) var(--ease), box-shadow 0.2s;
+  }
+  .care a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 60%, var(--color-line)), 0 10px 24px rgba(12, 16, 23, 0.08);
+  }
+  .care a span span {
+    display: block;
+    color: var(--color-ink-3);
+    font-size: 0.8438rem;
+    font-weight: 500;
+  }
+
+  /* The three cards are dealt in from below, fanned like a hand. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .care {
+        animation-name: deal;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 34%;
+      }
+      .care:nth-child(1) { --rx: -6deg; --tx: -36px; --ty: 90px; }
+      .care:nth-child(2) { --rx: 0deg; --tx: 0px; --ty: 150px; }
+      .care:nth-child(3) { --rx: 6deg; --tx: 36px; --ty: 90px; }
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .cares {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .care {
+      min-height: 0;
+    }
+    .care:nth-child(n) {
+      --rx: 0deg;
+      --tx: 0px;
+      --ty: 70px;
+    }
+  }
+</style>

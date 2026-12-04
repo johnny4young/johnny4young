@@ -1,0 +1,26 @@
+# Scripts stay external files. After the build, scripts/apply-csp-hashes.mjs
+# fails on any inline script and, when the analytics beacon is in the pages,
+# adds its two hosts to the policy below.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=(), browsing-topics=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; require-trusted-types-for 'script'
+
+# The share image is fetched by other sites.
+/og.png
+  ! Cross-Origin-Resource-Policy
+
+/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Linked with a content hash in the query.
+/scripts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/icons/*
+  Cache-Control: public, max-age=604800

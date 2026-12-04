@@ -4,7 +4,7 @@
 
 ### Local-first tools with Spanish names, built in Medellín.
 
-[X / Twitter](https://x.com/johnny4young) &nbsp;·&nbsp; [Homebrew tap](https://github.com/johnny4young/homebrew-tap) &nbsp;·&nbsp; [electron-stagewright](https://github.com/electron-stagewright)
+[johnny4young.dev](https://johnny4young.dev) &nbsp;·&nbsp; [X / Twitter](https://x.com/johnny4young) &nbsp;·&nbsp; [Homebrew tap](https://github.com/johnny4young/homebrew-tap) &nbsp;·&nbsp; [electron-stagewright](https://github.com/electron-stagewright)
 
 </div>
 

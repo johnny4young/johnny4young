@@ -19,7 +19,7 @@ const facts = [
 ];
 ---
 
-<section class="about-hero aurora">
+<section class="about-hero aurora" id="top">
   <div class="wrap">
     <div data-enter>
       <h1 data-words set:html={wordsHtml(copy.h1, 'hl')} />
@@ -28,7 +28,7 @@ const facts = [
       </div>
     </div>
     <div class="idcard" data-enter-show>
-      <div class="idcard__mark" role="img" aria-label="~/iv">
+      <div class="idcard__mark">
         <p aria-hidden="true"><span class="tilde">~/</span>iv<i class="cursor"></i></p>
       </div>
       <dl>
@@ -60,7 +60,7 @@ const facts = [
     align-items: center;
   }
   h1 {
-    font-size: clamp(2.5rem, 5.2vw, 4.5rem);
+    font-size: clamp(2.5rem, 0.5rem + 4.62vw, 4.5rem);
     font-weight: 800;
     line-height: 0.98;
     letter-spacing: -0.04em;
@@ -79,11 +79,11 @@ const facts = [
     font-weight: 600;
   }
   .idcard {
-    overflow: hidden;
+    overflow: clip;
     border-radius: 28px;
     background: var(--color-paper);
     box-shadow: 0 0 0 1px var(--color-line), 0 24px 60px rgba(12, 16, 23, 0.1);
-    transition: transform 0.4s var(--ease);
+    transition: transform calc(0.4s * var(--motion)) var(--ease);
   }
   .idcard:hover {
     transform: translateY(-4px) rotate(-0.6deg);
@@ -92,7 +92,7 @@ const facts = [
     position: relative;
     display: grid;
     place-items: center;
-    overflow: hidden;
+    overflow: clip;
     height: 210px;
     background: var(--color-ink);
   }
@@ -108,7 +108,7 @@ const facts = [
     align-items: center;
     color: var(--color-night-ink);
     font-family: var(--font-mono);
-    font-size: 64px;
+    font-size: 4rem;
     font-weight: 700;
     letter-spacing: -0.04em;
   }
@@ -126,7 +126,7 @@ const facts = [
     grid-template-columns: auto 1fr;
     gap: 0 22px;
     padding: 16px 26px 22px;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
   dt {
     padding: 10px 0;
@@ -149,7 +149,7 @@ const facts = [
       height: 170px;
     }
     .idcard__mark p {
-      font-size: 52px;
+      font-size: 3.25rem;
     }
     .idcard__mark .cursor {
       width: 24px;

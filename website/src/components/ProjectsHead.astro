@@ -14,12 +14,14 @@ const countOf = (filter: (typeof filters)[number]) =>
   filter === 'all' ? PROJECTS.length : PROJECTS.filter((p) => p.group === filter).length;
 ---
 
-<section class="page-head aurora">
+<section class="page-head aurora" id="top">
   <div class="wrap" data-enter>
     <h1 data-words set:html={wordsHtml(copy.h1, 'hl')} />
     <p class="lead">{fill(copy.lead, COUNTS)}</p>
-    <!-- site.js shows the buttons and wires them; without it every group stays listed. -->
-    <div class="chips" role="group" aria-label={copy.filterAria} data-filters hidden>
+    <!-- The row keeps its place while site.js wires it, so nothing below jumps;
+         without scripts it is taken out and every group stays listed. -->
+    <noscript><style is:inline>.chips{display:none}</style></noscript>
+    <search class="chips" aria-label={copy.filterAria} data-filters data-pending>
       {
         filters.map((filter) => (
           <button type="button" data-filter={filter} aria-pressed={filter === 'all' ? 'true' : 'false'}>
@@ -28,7 +30,7 @@ const countOf = (filter: (typeof filters)[number]) =>
           </button>
         ))
       }
-    </div>
+    </search>
   </div>
 </section>
 
@@ -42,7 +44,7 @@ const countOf = (filter: (typeof filters)[number]) =>
   }
   h1 {
     max-width: 11em;
-    font-size: clamp(2.75rem, 6.4vw, 5.5rem);
+    font-size: clamp(2.75rem, 0.5rem + 5.82vw, 5.5rem);
     font-weight: 800;
     line-height: 0.96;
     letter-spacing: -0.04em;
@@ -55,8 +57,11 @@ const countOf = (filter: (typeof filters)[number]) =>
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 32px;
-    font-size: 14.5px;
+    font-size: 0.9062rem;
     font-weight: 600;
+  }
+  .chips[data-pending] {
+    visibility: hidden;
   }
   button {
     min-height: 44px;
@@ -65,7 +70,7 @@ const countOf = (filter: (typeof filters)[number]) =>
     background: var(--color-paper);
     box-shadow: 0 0 0 1px var(--color-line);
     color: var(--color-ink-2);
-    transition: color 0.15s, box-shadow 0.15s, background 0.2s, transform 0.2s var(--ease);
+    transition: color 0.15s, box-shadow 0.15s, background 0.2s, transform calc(0.2s * var(--motion)) var(--ease);
   }
   button:hover {
     transform: translateY(-2px);
@@ -82,7 +87,20 @@ const countOf = (filter: (typeof filters)[number]) =>
   }
   button span {
     margin-left: 7px;
+    color: var(--color-ink-3);
     font-weight: 500;
-    opacity: 0.55;
+  }
+  button[aria-pressed="true"] span {
+    color: color-mix(in srgb, #fff 70%, transparent);
+  }
+  /* Forced colours drop fills and shadows: draw the chip and its state. */
+  @media (forced-colors: active) {
+    button {
+      border: 1px solid ButtonText;
+    }
+    button[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 </style>

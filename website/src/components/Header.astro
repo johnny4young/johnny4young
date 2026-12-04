@@ -14,6 +14,7 @@ const here = stripLocaleFromPath(currentPath);
 ---
 
 <header class="nav">
+  <a class="skip" href="#main">{copy.common.skip}</a>
   <div class="wrap">
     <a class="brand" href={localizePath(locale, '/')} aria-label={copy.common.homeAria}>
       <span class="pill"><span class="tilde">~/</span>iv<i class="cursor" aria-hidden="true"></i></span>
@@ -35,7 +36,8 @@ const here = stripLocaleFromPath(currentPath);
 <style>
   .nav {
     position: fixed;
-    inset: 0 0 auto 0;
+    inset-block-start: 0;
+    inset-inline: 0;
     z-index: 50;
     height: var(--nav);
     transition: background 0.3s, box-shadow 0.3s;
@@ -44,36 +46,35 @@ const here = stripLocaleFromPath(currentPath);
     background: color-mix(in srgb, var(--color-bg) 78%, transparent);
     box-shadow: 0 1px 0 color-mix(in srgb, var(--color-ink) 7%, transparent);
     backdrop-filter: blur(16px) saturate(1.4);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
   }
   .nav .wrap {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: clamp(4px, 1.6vw, 10px);
     height: 100%;
   }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    font-size: 15.5px;
+    font-size: 0.9688rem;
     font-weight: 600;
     letter-spacing: -0.01em;
   }
   .pill {
     display: inline-flex;
     align-items: center;
-    height: 38px;
+    min-height: 38px;
     padding: 0 11px;
     border-radius: 10px;
     background: var(--color-ink);
     color: var(--color-night-ink);
     font-family: var(--font-mono);
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 700;
     letter-spacing: -0.03em;
     white-space: nowrap;
-    transition: transform 0.2s var(--ease);
+    transition: transform calc(0.2s * var(--motion)) var(--ease);
   }
   .brand:hover .pill {
     transform: translateY(-1px) rotate(-2deg);
@@ -88,14 +89,14 @@ const here = stripLocaleFromPath(currentPath);
     display: flex;
     align-items: center;
     gap: 2px;
-    margin-left: auto;
-    font-size: 15px;
+    margin-inline-start: auto;
+    font-size: 0.9375rem;
     font-weight: 500;
   }
   .nav__links a {
     display: inline-flex;
     align-items: center;
-    height: 44px;
+    min-height: 44px;
     padding: 0 14px;
     border-radius: 999px;
     color: var(--color-ink-2);
@@ -108,17 +109,24 @@ const here = stripLocaleFromPath(currentPath);
   }
   .nav__links a[aria-current="page"] {
     background: var(--color-paper);
-    box-shadow: 0 0 0 1px var(--color-line);
+    box-shadow: 0 0 0 1px var(--color-ink-3);
     color: var(--color-ink);
     font-weight: 600;
+  }
+  @media (forced-colors: active) {
+    .nav__links a[aria-current="page"] {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
   }
   @media (max-width: 699px) {
     .brand__name {
       display: none;
     }
+    /* Narrows with the screen, so both links and the language fit at 320px. */
     .nav__links a {
-      padding: 0 10px;
-      font-size: 14.5px;
+      padding: 0 clamp(6px, 2.4vw, 10px);
+      font-size: 0.9062rem;
     }
   }
 </style>

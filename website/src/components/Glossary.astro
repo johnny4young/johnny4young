@@ -18,21 +18,21 @@ const copy = t(locale);
       <h2>{copy.about.names.h2}</h2>
       <p class="lead">{copy.about.names.lead}</p>
     </div>
-    <div class="words">
+    <ul class="words" role="list">
       {
         NAMED.map((p) => (
-          <div class="word" style={`--c:${p.color}`}>
+          <li class="word" style={`--c:${p.color}`}>
             <Mark project={p} size={44} />
-            <p class="w">
-              <a href={cardHref(p, locale)} lang="es">{p.name.toLowerCase()}</a>
-              <small>{p.word?.ipa} · {p.word?.pos}</small>
-            </p>
+            <div class="w">
+              <h3><a href={cardHref(p, locale)} lang="es">{p.name.toLowerCase()}</a></h3>
+              <small><span lang="es-fonipa">{p.word?.ipa}</span> · {p.word?.pos}</small>
+            </div>
             <p class="m"><i>{copy.common.glossAbbr}</i><span lang="en">{p.word?.gloss}</span></p>
             <p class="d">{p.need[locale]}</p>
-          </div>
+          </li>
         ))
       }
-    </div>
+    </ul>
   </div>
 </section>
 
@@ -71,7 +71,7 @@ const copy = t(locale);
   }
   .word > :global(.icon),
   .word > :global(.glyph) {
-    transition: transform 0.4s var(--ease);
+    transition: transform calc(0.4s * var(--motion)) var(--ease);
   }
   .word:hover > :global(.icon),
   .word:hover > :global(.glyph) {
@@ -83,19 +83,23 @@ const copy = t(locale);
     align-items: flex-start;
     gap: 8px;
     font-family: var(--font-display);
-    font-size: clamp(2.25rem, 5.2vw, 4.25rem);
+    font-size: clamp(2.25rem, 0.5rem + 4.59vw, 4.25rem);
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.04em;
-    transition: transform 0.4s var(--ease);
+    transition: transform calc(0.4s * var(--motion)) var(--ease);
   }
   .word:hover .w {
     transform: translateX(10px);
   }
+  .w h3 {
+    font: inherit;
+    letter-spacing: inherit;
+  }
   .w small {
     color: var(--color-ink-3);
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 400;
     letter-spacing: 0;
   }
@@ -107,7 +111,7 @@ const copy = t(locale);
   .m {
     color: var(--color-ink);
     font-family: var(--font-mono);
-    font-size: clamp(1rem, 1.5vw, 1.1875rem);
+    font-size: clamp(1rem, 0.5rem + 0.87vw, 1.1875rem);
     font-style: italic;
   }
   .m i {
@@ -117,13 +121,15 @@ const copy = t(locale);
   }
   .d {
     color: var(--color-ink-2);
-    font-size: 15.5px;
+    font-size: 0.9688rem;
   }
 
-  @supports (animation-timeline: view()) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @media (prefers-reduced-motion: no-preference) {
       .w {
-        animation: wordIn linear both;
+        animation-name: wordIn;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: entry 0% cover 30%;
       }

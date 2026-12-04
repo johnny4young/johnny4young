@@ -11,9 +11,11 @@ interface Props {
   /** Height of the picture area, in px. */
   ground: number;
   sizes: string;
+  /** Set on the cards a page opens on; see Shot. */
+  priority?: 'high' | 'eager';
 }
 
-const { locale, project: p, ground, sizes } = Astro.props;
+const { locale, project: p, ground, sizes, priority } = Astro.props;
 const copy = t(locale);
 const main = primaryUrl(p);
 const lab = p.group === 'lab';
@@ -23,14 +25,14 @@ const lab = p.group === 'lab';
   {
     !lab && (
       <div class="card__ground spot">
-        {p.shot ? <Shot stem={p.shot} alt={shotAlt(p, locale)} sizes={sizes} /> : <Mark project={p} size={112} />}
+        {p.shot ? <Shot stem={p.shot} alt={shotAlt(p, locale)} sizes={sizes} priority={priority} /> : <Mark project={p} size={112} />}
       </div>
     )
   }
   <div class="card__body">
     <p class="card__id">
       <Mark project={p} size={32} />
-      <span class="card__name">{p.name}</span>
+      <span class="card__name" id={`name-${p.id}`}>{p.name}</span>
       {p.word && locale === 'en' && <em class="gloss">{p.word.gloss}</em>}
       <span class="tag">{p.version ?? (p.badge && copy.projects.badges[p.badge])}</span>
     </p>
@@ -39,11 +41,11 @@ const lab = p.group === 'lab';
     {
       main && (
         <div class="card__actions">
-          <a class="btn btn--primary btn--small" href={main}>
+          <a class="btn btn--primary btn--small" href={main} id={`go-${p.id}`} aria-labelledby={`go-${p.id} name-${p.id}`}>
             {visitLabel(p, locale)}<span class="arr" aria-hidden="true">↗</span>
           </a>
-          {p.demo && <a class="link" href={p.demo}>{copy.common.tryIt}</a>}
-          {p.site && p.repo && <a class="link" href={repoUrl(p)}>{copy.common.source}</a>}
+          {p.demo && <a class="link" href={p.demo} id={`try-${p.id}`} aria-labelledby={`try-${p.id} name-${p.id}`}>{copy.common.tryIt}</a>}
+          {p.site && p.repo && <a class="link" href={repoUrl(p)} id={`src-${p.id}`} aria-labelledby={`src-${p.id} name-${p.id}`}>{copy.common.source}</a>}
         </div>
       )
     }
@@ -55,12 +57,12 @@ const lab = p.group === 'lab';
     --c: var(--color-accent);
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: clip;
     border-radius: var(--r);
     background: var(--color-paper);
     box-shadow: 0 0 0 1px var(--color-line);
     scroll-margin-top: calc(var(--nav) + 28px);
-    transition: transform 0.3s var(--ease), box-shadow 0.3s;
+    transition: transform calc(0.3s * var(--motion)) var(--ease), box-shadow 0.3s;
   }
   .card:hover,
   .card:target {
@@ -76,7 +78,7 @@ const lab = p.group === 'lab';
     display: grid;
     flex: none;
     place-items: center;
-    overflow: hidden;
+    overflow: clip;
     height: var(--gh, 290px);
     background:
       radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--c) 38%, #fff), transparent 72%),
@@ -89,7 +91,7 @@ const lab = p.group === 'lab';
   }
   .card__ground :global(.win img) {
     transform-origin: left top;
-    transition: transform 0.6s var(--ease);
+    transition: transform calc(0.6s * var(--motion)) var(--ease);
   }
   .card:hover .card__ground :global(.win img) {
     transform: scale(1.03);
@@ -99,7 +101,7 @@ const lab = p.group === 'lab';
     position: relative;
     z-index: 1;
     box-shadow: 0 20px 44px rgba(12, 16, 23, 0.2);
-    transition: transform 0.4s var(--ease);
+    transition: transform calc(0.4s * var(--motion)) var(--ease);
   }
   .card:hover .card__ground > :global(.icon),
   .card:hover .card__ground > :global(.glyph) {
@@ -117,27 +119,27 @@ const lab = p.group === 'lab';
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 10px;
-    font-size: 15px;
+    font-size: 0.9375rem;
     font-weight: 600;
   }
   .card__name {
     white-space: nowrap;
   }
   .card__id em {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .card__id .tag {
     margin-left: auto;
   }
   h3 {
-    font-size: clamp(1.375rem, 1.9vw, 1.625rem);
+    font-size: clamp(1.375rem, 0.5rem + 1.32vw, 1.625rem);
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.025em;
   }
   .card__desc {
     color: var(--color-ink-2);
-    font-size: 15.5px;
+    font-size: 0.9688rem;
   }
   .card__desc :global(code) {
     color: var(--color-ink);
@@ -153,10 +155,12 @@ const lab = p.group === 'lab';
     padding-top: 8px;
   }
 
-  @supports (animation-timeline: view()) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @media (prefers-reduced-motion: no-preference) {
       .card__ground :global(.win) {
-        animation: winRise linear both;
+        animation-name: winRise;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: entry 0% cover 42%;
       }

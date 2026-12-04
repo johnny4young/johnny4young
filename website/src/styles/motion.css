@@ -1,5 +1,14 @@
-/* All motion in one place: what plays on load, what follows the scroll, and the
-   switch that turns every bit of it off. */
+/* All motion in one place: what plays on load and what follows the scroll.
+   Everything here is opt-in: with reduced motion the page sits in its final
+   state and only colour changes still ease. */
+
+:root {
+  /* Multiplies the duration of every transition that moves something. */
+  --motion: 1;
+  @media (prefers-reduced-motion: reduce) {
+    --motion: 0;
+  }
+}
 
 @keyframes blink {
   0%, 45% { opacity: 1; }
@@ -25,7 +34,7 @@
   from { opacity: 0; transform: scaleY(0.2); }
 }
 @keyframes show {
-  from { opacity: 0; transform: translateY(40px) scale(0.96); }
+  from { opacity: 0.3; transform: translateY(40px) scale(0.96); }
 }
 @keyframes winIn {
   from { opacity: 0.3; transform: translateY(56px) rotateX(14deg) scale(0.94); }
@@ -44,11 +53,11 @@
   to { transform: translateX(-22%); }
 }
 @keyframes slideR {
-  from { transform: translateX(-6%); }
-  to { transform: translateX(18%); }
+  from { transform: translateX(-24%); }
+  to { transform: translateX(0); }
 }
 @keyframes headIn {
-  from { opacity: 0.1; transform: translateY(44px); filter: blur(8px); }
+  from { opacity: 0.1; transform: translateY(44px); }
 }
 @keyframes deal {
   from { opacity: 0.3; transform: translate(var(--tx, 0), var(--ty, 90px)) rotate(var(--rx, 0deg)) scale(0.92); }
@@ -60,19 +69,27 @@
   from { opacity: 0.15; transform: translateY(28px); }
 }
 @keyframes litUp {
-  from { --lit: 0; }
-  to { --lit: 13; }
+  from { opacity: 0.16; }
 }
 @keyframes lineIn {
   from { opacity: 0.15; transform: translateX(-18px); }
 }
 
-/* Pages hand over to each other with a short lift and blur. */
-@view-transition {
-  navigation: auto;
-}
-
 @media (prefers-reduced-motion: no-preference) {
+  /* Pages hand over to each other with a short lift and blur. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  /* The cursor blinks a few times and rests, so nothing keeps moving without
+     a control to stop it. */
+  .cursor {
+    animation: blink 1.2s steps(1) 4;
+  }
+  .aurora::before {
+    animation: drift 4.5s var(--ease) forwards;
+  }
+
   /* On load: the first screen arrives in order, the headline word by word. */
   [data-enter] > * {
     animation: rise 0.8s var(--ease) backwards;
@@ -92,10 +109,11 @@
     animation: mark 0.7s 0.8s var(--ease) backwards;
   }
   [data-words] .cursor {
-    animation: pop 0.3s 1s var(--ease) backwards, blink 1.2s 1.3s steps(1) infinite;
+    animation: pop 0.3s 1s var(--ease) backwards, blink 1.2s 1.3s steps(1) 3;
   }
   [data-enter-show] {
-    animation: show 1s 0.25s var(--ease) backwards;
+    /* Starts visible and at once: this holds the page's largest image. */
+    animation: show 1s var(--ease) backwards;
   }
 
   ::view-transition-old(root) {
@@ -106,34 +124,29 @@
   }
 }
 
-/* Tied to the scroll. Without the API everything simply sits at rest. */
-@supports (animation-timeline: view()) {
+/* Tied to the scroll, as decoration: without the API everything sits at rest. */
+/* Longhands on purpose: the minifier folds a timeline into the `animation`
+   shorthand, which browsers reject. scripts/check-build.mjs watches for it. */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .head h2,
     [data-scroll-head] {
-      animation: headIn linear both;
+      animation-name: headIn;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: view();
       animation-range: entry 0% cover 26%;
     }
+    /* One timeline for the headline; each word lights up in its own slice. */
     [data-lit] {
-      animation: litUp linear both;
-      animation-timeline: view();
-      animation-range: cover 3% cover 30%;
+      view-timeline: --lit block;
     }
     [data-lit] .wd {
-      opacity: clamp(0.16, calc(var(--lit) - var(--i)), 1);
+      animation-name: litUp;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --lit;
+      animation-range: cover calc(3% + var(--i) * 2%) cover calc(5% + var(--i) * 2%);
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  @view-transition {
-    navigation: none;
   }
 }

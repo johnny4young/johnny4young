@@ -7,16 +7,22 @@ interface Props {
 }
 
 const { project, size } = Astro.props;
-const pad = project.iconPad ? `background:#141310;padding:${(size * 0.16).toFixed(1)}px` : undefined;
 const glyph = project.glyph ?? project.name.slice(0, 2).toLowerCase();
-const glyphSize = Math.max(9, Math.round(size * (glyph.length > 2 ? 0.32 : 0.38)));
+const ratio = glyph.length > 2 ? 0.32 : 0.38;
 ---
 
 {
   project.icon ? (
-    <img class="icon" src={`/icons/${project.icon}`} width={size} height={size} alt="" style={pad} />
+    <img
+      class:list={['icon', project.iconPad && 'icon--pad']}
+      src={`/icons/${project.icon}`}
+      width={size}
+      height={size}
+      alt=""
+      style={project.iconPad ? `--size:${size}px` : undefined}
+    />
   ) : (
-    <span class="glyph" style={`width:${size}px;height:${size}px;font-size:${glyphSize}px`} aria-hidden="true">
+    <span class="glyph" style={`--size:${size}px;--k:${ratio}`} aria-hidden="true">
       {glyph}
     </span>
   )

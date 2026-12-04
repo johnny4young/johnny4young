@@ -13,25 +13,34 @@ const reversed = [...SHIPPED].reverse();
 ---
 
 <div class="band">
-  <!-- Each row repeats its names so the strip never runs out as it slides;
-       only the first run is exposed to assistive tech and the keyboard. -->
+  <!-- Each row repeats its names so the strip never runs out on a very wide
+       screen. Only the first run of the first row is real navigation; the
+       repeats are inert, so they stay out of the keyboard's and a reader's way. -->
   <div class="band__row">
     {
-      [0, 1].map((run) =>
+      SHIPPED.map((p) => (
+        <a href={cardHref(p, locale)} style={`--c:${p.color}`}>
+          <Mark project={p} size={48} />
+          <span>{p.short ?? p.name}</span>
+        </a>
+      ))
+    }
+    <div class="band__run" inert>
+      {
         SHIPPED.map((p) => (
-          <a href={cardHref(p, locale)} style={`--c:${p.color}`} tabindex={run ? -1 : undefined} aria-hidden={run ? 'true' : undefined}>
+          <a href={cardHref(p, locale)}>
             <Mark project={p} size={48} />
             <span>{p.short ?? p.name}</span>
           </a>
-        )),
-      )
-    }
+        ))
+      }
+    </div>
   </div>
-  <div class="band__row band__row--out" aria-hidden="true">
+  <div class="band__row band__row--out" inert>
     {
       [0, 1].map(() =>
         reversed.map((p) => (
-          <a href={cardHref(p, locale)} style={`--c:${p.color}`} tabindex="-1">
+          <a href={cardHref(p, locale)}>
             <Mark project={p} size={48} />
             <span>{p.short ?? p.name}</span>
           </a>
@@ -43,7 +52,7 @@ const reversed = [...SHIPPED].reverse();
 
 <style>
   .band {
-    overflow: hidden;
+    overflow: clip;
     padding-top: clamp(36px, 5vw, 64px);
     background: var(--color-paper);
   }
@@ -53,12 +62,15 @@ const reversed = [...SHIPPED].reverse();
     gap: clamp(22px, 3vw, 44px);
     width: max-content;
     font-family: var(--font-display);
-    font-size: clamp(2.75rem, 7.4vw, 6.5rem);
+    font-size: clamp(2.75rem, 0.5rem + 6.83vw, 6.5rem);
     font-weight: 800;
     line-height: 1.16;
     letter-spacing: -0.045em;
     white-space: nowrap;
     will-change: transform;
+  }
+  .band__run {
+    display: contents;
   }
   a {
     --c: var(--color-accent);
@@ -69,17 +81,17 @@ const reversed = [...SHIPPED].reverse();
   }
   a :global(.icon),
   a :global(.glyph) {
-    transition: transform 0.35s var(--ease);
+    transition: transform calc(0.35s * var(--motion)) var(--ease);
   }
   a :global(.icon) {
     width: 0.62em;
     height: 0.62em;
   }
-  /* The glyph sizes itself inline in px; here it has to follow the type. */
+  /* Here the glyph follows the type instead of the size Mark gives it. */
   a :global(.glyph) {
-    width: 3.1em !important;
-    height: 3.1em !important;
-    font-size: 0.2em !important;
+    width: 3.1em;
+    height: 3.1em;
+    font-size: 0.2em;
   }
   a:hover {
     color: color-mix(in srgb, var(--c) 75%, var(--color-ink));
@@ -93,15 +105,13 @@ const reversed = [...SHIPPED].reverse();
     color: transparent;
     -webkit-text-stroke: 1.5px color-mix(in srgb, var(--color-ink) 26%, transparent);
   }
-  .band__row--out a:hover {
-    color: transparent;
-    -webkit-text-stroke-color: var(--color-ink);
-  }
 
-  @supports (animation-timeline: view()) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @media (prefers-reduced-motion: no-preference) {
       .band__row {
-        animation: slideL linear both;
+        animation-name: slideL;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: entry 0% exit 100%;
       }

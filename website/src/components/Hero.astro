@@ -16,7 +16,7 @@ const copy = t(locale);
 const first = FEATURED[0];
 ---
 
-<section class="hero aurora" data-hero style={`--c:${first.color}`}>
+<section class="hero aurora" id="top" data-hero style={`--c:${first.color}`}>
   <div class="wrap">
     <div data-enter>
       <p class="who">
@@ -48,7 +48,7 @@ const first = FEATURED[0];
                     {p.name}
                     {p.word && locale === 'en' && <em class="gloss">{p.word.gloss}</em>}
                   </p>
-                  <p class="stage__need">{p.need[locale]}</p>
+                  <h2 class="stage__need">{p.need[locale]}</h2>
                 </div>
                 <a class="btn btn--primary btn--small" href={primaryUrl(p)}>
                   {visitLabel(p, locale)}<span class="arr" aria-hidden="true">↗</span>
@@ -60,7 +60,7 @@ const first = FEATURED[0];
                     stem={p.shot}
                     alt={shotAlt(p, locale)}
                     sizes="(max-width: 1023px) 92vw, 640px"
-                    eager={p.id === first.id}
+                    priority={p.id === first.id ? 'high' : 'low'}
                   />
                 ) : (
                   <div class="stage__big">
@@ -77,14 +77,14 @@ const first = FEATURED[0];
         <div class="dock__bar" role="group" aria-label={copy.hero.dockAria} data-dock>
           {
             SHIPPED.map((p) => (
-              <button type="button" data-stage={p.id} data-color={p.color} aria-pressed={p.id === first.id ? 'true' : 'false'} aria-label={p.name} title={p.name}>
+              <button type="button" data-stage={p.id} data-color={p.color} aria-current={p.id === first.id ? 'true' : undefined} aria-label={p.name}>
                 <Mark project={p} size={40} />
                 <i class="prog" />
               </button>
             ))
           }
           <span class="dock__sep" />
-          <button type="button" class="dock__pause" data-pause aria-pressed="false" aria-label={copy.hero.pause} title={copy.hero.pause}>
+          <button type="button" class="dock__pause" data-pause aria-pressed="false" aria-label={copy.hero.pause}>
             <svg class="pause" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <rect x="3" y="2.5" width="3.5" height="11" rx="1" /><rect x="9.5" y="2.5" width="3.5" height="11" rx="1" />
             </svg>
@@ -129,7 +129,7 @@ const first = FEATURED[0];
     background: var(--color-paper);
     box-shadow: 0 0 0 1px var(--color-line);
     color: var(--color-ink-2);
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 600;
   }
   .who img {
@@ -141,7 +141,7 @@ const first = FEATURED[0];
   }
   h1 {
     margin-top: 24px;
-    font-size: clamp(2.75rem, 5.7vw, 5.125rem);
+    font-size: clamp(2.75rem, 0.5rem + 5.14vw, 5.125rem);
     font-weight: 800;
     line-height: 0.98;
     letter-spacing: -0.04em;
@@ -165,12 +165,12 @@ const first = FEATURED[0];
   .hero__fact {
     margin-top: 24px;
     color: var(--color-ink-3);
-    font-size: 14.5px;
+    font-size: 0.9062rem;
     font-weight: 500;
   }
 
   .stage {
-    overflow: hidden;
+    overflow: clip;
     height: clamp(380px, 52vh, 470px);
     border-radius: 28px;
     background:
@@ -200,16 +200,16 @@ const first = FEATURED[0];
     align-items: baseline;
     gap: 8px;
     color: var(--color-ink-2);
-    font-size: 13.5px;
+    font-size: 0.8438rem;
     font-weight: 600;
   }
   .stage__name em {
-    font-size: 12.5px;
+    font-size: 0.7812rem;
   }
   .stage__need {
     margin-top: 2px;
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 1.9vw, 1.625rem);
+    font-size: clamp(1.25rem, 0.5rem + 1.32vw, 1.625rem);
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.025em;
@@ -253,15 +253,14 @@ const first = FEATURED[0];
     background: color-mix(in srgb, var(--color-paper) 78%, transparent);
     box-shadow: 0 0 0 1px var(--color-line), 0 12px 30px rgba(12, 16, 23, 0.08);
     backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
   }
   .dock button {
     position: relative;
     display: grid;
     flex: none;
     place-items: center;
-    width: 50px;
-    height: 52px;
+    min-width: 50px;
+    min-height: 52px;
     border-radius: 14px;
   }
   /* --s is the magnification site.js sets from the pointer's distance. */
@@ -270,7 +269,7 @@ const first = FEATURED[0];
     margin-inline: calc((var(--s) - 1) * 13px);
     transform: translateY(calc((var(--s) - 1) * -16px)) scale(var(--s));
     transform-origin: 50% 100%;
-    transition: transform 0.16s ease-out, margin 0.16s ease-out;
+    transition: transform calc(0.16s * var(--motion)) ease-out, margin calc(0.16s * var(--motion)) ease-out;
   }
   .dock button[data-stage]:active {
     transform: scale(0.92);
@@ -279,7 +278,7 @@ const first = FEATURED[0];
     position: absolute;
     bottom: 0;
     left: 50%;
-    overflow: hidden;
+    overflow: clip;
     width: 22px;
     height: 3px;
     margin-left: -11px;
@@ -296,18 +295,14 @@ const first = FEATURED[0];
     transform: scaleX(0);
     transform-origin: 0 50%;
   }
-  .dock button[aria-pressed="true"] .prog {
+  .dock button[aria-current] .prog {
     opacity: 1;
-  }
-  .dock button[aria-pressed="true"] .prog::after {
-    animation: prog 4.6s linear forwards;
   }
   .hero__show:hover .prog::after,
   .hero__show:focus-within .prog::after {
     animation-play-state: paused;
   }
   .hero[data-paused] .prog::after {
-    animation: none;
     transform: scaleX(1);
   }
   .dock__sep {
@@ -318,7 +313,7 @@ const first = FEATURED[0];
   }
   .dock__pause {
     color: var(--color-ink-3);
-    transition: color 0.15s, background 0.15s, transform 0.15s;
+    transition: color 0.15s, background 0.15s, transform calc(0.15s * var(--motion));
   }
   .dock__pause:hover {
     background: color-mix(in srgb, var(--color-ink) 6%, transparent);
@@ -335,7 +330,21 @@ const first = FEATURED[0];
     display: block;
   }
 
+  @media (forced-colors: active) {
+    .prog::after {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    /* The hero's light keeps drifting: its pause control stops it. */
+    .hero::before {
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .hero:not([data-paused]) .dock button[aria-current] .prog::after {
+      animation: prog 4.6s linear forwards;
+    }
     .stage__body :global(.win),
     .stage__big > :global(*) {
       animation: winIn 0.75s var(--ease);
@@ -394,6 +403,14 @@ const first = FEATURED[0];
     }
     .dock__bar::-webkit-scrollbar {
       display: none;
+    }
+    /* The bar scrolls sideways here; the pause control stays in reach. */
+    .dock .dock__pause {
+      position: sticky;
+      inset-inline-end: 0;
+      z-index: 1;
+      background: var(--color-paper);
+      box-shadow: 0 0 0 1px var(--color-line);
     }
     .hero__actions .btn {
       width: 100%;

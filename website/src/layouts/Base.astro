@@ -1,11 +1,14 @@
 ---
+import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
+import textFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import { versioned } from '~/lib/assets';
 import '~/styles/tokens.css';
 import '~/styles/global.css';
 import '~/styles/motion.css';
 import Header from '~/components/Header.astro';
 import Closing from '~/components/Closing.astro';
 import { SITE } from '~/lib/site';
-import { alternateLinks, canonicalUrl, getLocaleMeta, type Locale, t } from '~/lib/i18n';
+import { alternateLinks, canonicalUrl, getLocaleMeta, type Locale } from '~/lib/i18n';
 
 interface Props {
   locale: Locale;
@@ -15,7 +18,6 @@ interface Props {
 }
 
 const { locale, title, description, noindex = false } = Astro.props;
-const copy = t(locale);
 const localeMeta = getLocaleMeta(locale);
 const canonicalHref = canonicalUrl(locale, Astro.url.pathname);
 const alternates = alternateLinks(Astro.url.pathname);
@@ -60,17 +62,20 @@ const person = {
     <meta name="theme-color" content="#f5f7fa" />
     <meta name="generator" content={Astro.generator} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
-    <script is:inline defer src="/scripts/site.js"></script>
+    <link rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={textFont} crossorigin />
+    <!-- A page coming in through a view transition is shown once its first screen is parsed. -->
+    <link rel="expect" href="#top" blocking="render" />
+    <script is:inline defer src={versioned('/scripts/site.js')}></script>
   </head>
   <body>
-    <a class="skip" href="#main">{copy.common.skip}</a>
     <Header locale={locale} currentPath={Astro.url.pathname} />
     <main id="main">
       <slot />
     </main>
     <Closing locale={locale} />
     {cfAnalytics && (
-      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={`{"token": "${cfAnalytics}"}`} />
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" data-cf-beacon={`{"token": "${cfAnalytics}"}`} />
     )}
   </body>
 </html>

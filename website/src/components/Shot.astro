@@ -7,10 +7,15 @@ interface Props {
   alt: string;
   /** How wide the window is drawn, as a `sizes` value. */
   sizes: string;
-  eager?: boolean;
+  /**
+   * `high` for the one image a page opens on, `eager` for others on its first
+   * screen, `low` for images there but hidden until asked for. Leave out for
+   * anything further down the page.
+   */
+  priority?: 'high' | 'eager' | 'low';
 }
 
-const { stem, alt, sizes, eager = false } = Astro.props;
+const { stem, alt, sizes, priority } = Astro.props;
 ---
 
 <div class="win">
@@ -19,7 +24,7 @@ const { stem, alt, sizes, eager = false } = Astro.props;
     alt={alt}
     widths={[480, 800, 1200]}
     sizes={sizes}
-    loading={eager ? 'eager' : 'lazy'}
-    fetchpriority={eager ? 'high' : undefined}
+    loading={priority === 'high' || priority === 'eager' ? 'eager' : 'lazy'}
+    fetchpriority={priority === 'eager' ? undefined : priority}
   />
 </div>

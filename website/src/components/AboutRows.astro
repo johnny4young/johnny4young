@@ -15,7 +15,7 @@ const copy = t(locale).about;
       [copy.client, copy.how].map((block) => (
         <div>
           <h2 data-scroll-head>{block.h2}</h2>
-          <ul>
+          <ul role="list">
             {block.items.map((item) => <li set:html={item} />)}
           </ul>
         </div>
@@ -32,7 +32,7 @@ const copy = t(locale).about;
   }
   h2 {
     margin-bottom: 22px;
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-size: clamp(1.75rem, 0.5rem + 2.4vw, 2.5rem);
   }
   li {
     padding: 18px 0;

@@ -10,7 +10,7 @@ const { locale } = Astro.props;
 const copy = t(locale).notFound;
 ---
 
-<section class="lost aurora">
+<section class="lost aurora" id="top">
   <div class="wrap" data-enter>
     <h1 data-words set:html={wordsHtml(copy.h1, 'hl')} />
     <p class="lead">{copy.lead}</p>
@@ -30,7 +30,7 @@ const copy = t(locale).notFound;
     padding-bottom: 72px;
   }
   h1 {
-    font-size: clamp(2.75rem, 6.4vw, 5.5rem);
+    font-size: clamp(2.75rem, 0.5rem + 5.82vw, 5.5rem);
     font-weight: 800;
     line-height: 0.96;
     letter-spacing: -0.04em;

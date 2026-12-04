@@ -1,16 +1,18 @@
-@import "@fontsource-variable/bricolage-grotesque/opsz.css";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
-@import "tailwindcss";
+@import "./fonts.css";
+/* Only the reset and the theme are used; sr-only is the one utility. */
+@import "tailwindcss" source(none);
+@source inline("sr-only");
 
 /* A bright product site. The dark ~/iv mark is the one object carried over from
-   the terminal identity; every product brings its own colour through --c. */
-@theme {
+   the terminal identity; every product brings its own colour through --c.
+   `static` keeps every token in the output: components read them from their
+   own stylesheets, where Tailwind cannot see them being used. */
+@theme static {
   --color-bg: #f5f7fa;
   --color-paper: #ffffff;
   --color-ink: #0c1017;
   --color-ink-2: #3b4554;
-  --color-ink-3: #667085;
+  --color-ink-3: #586276;
   --color-line: #e1e6ed;
   --color-accent: #67e8f9;
   --color-night: #080b11;
@@ -32,15 +34,9 @@
   color-scheme: light;
 }
 
-/* Typed so a product colour can fade into the next, and a headline can light
-   up one word at a time. */
+/* Typed so a product colour can fade into the next. */
 @property --c {
   syntax: "<color>";
   inherits: true;
   initial-value: #67e8f9;
-}
-@property --lit {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 99;
 }

@@ -7,6 +7,13 @@
   box-sizing: border-box;
 }
 
+/* A fallback font takes the x-height of the web font it stands in for, so text
+   keeps its size when the fonts arrive. Set per element: the value inherits as
+   a number, and each family has its own. */
+* {
+  font-size-adjust: from-font;
+}
+
 html {
   background: var(--color-bg);
   -webkit-text-size-adjust: 100%;
@@ -18,7 +25,7 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.55;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -50,8 +57,12 @@ h3 {
   text-wrap: balance;
 }
 
+p {
+  text-wrap: pretty;
+}
+
 h2 {
-  font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+  font-size: clamp(2.125rem, 0.5rem + 3.77vw, 3.5rem);
   line-height: 1;
   letter-spacing: -0.035em;
   font-weight: 800;
@@ -102,7 +113,7 @@ h2 {
 
 .lead {
   max-width: 33em;
-  font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  font-size: clamp(1.125rem, 0.5rem + 0.93vw, 1.3125rem);
   line-height: 1.5;
   color: var(--color-ink-2);
 }
@@ -135,7 +146,6 @@ h2 {
   margin-left: 5px;
   border-radius: 1.5px;
   background: var(--color-accent);
-  animation: blink 1.2s steps(1) infinite;
 }
 
 .btn {
@@ -147,11 +157,11 @@ h2 {
   padding: 0 22px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 15.5px;
+  font-size: 0.9688rem;
   font-weight: 600;
   letter-spacing: -0.005em;
   white-space: nowrap;
-  transition: transform 0.2s var(--ease), background 0.15s, border-color 0.15s, box-shadow 0.2s;
+  transition: transform calc(0.2s * var(--motion)) var(--ease), background 0.15s, border-color 0.15s, box-shadow 0.2s;
 }
 .btn:hover {
   transform: translateY(-2px);
@@ -196,11 +206,11 @@ h2 {
 .btn--small {
   min-height: 42px;
   padding: 0 16px;
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   box-shadow: none;
 }
 .btn .arr {
-  transition: transform 0.25s var(--ease);
+  transition: transform calc(0.25s * var(--motion)) var(--ease);
 }
 .btn:hover .arr {
   transform: translate(3px, -3px);
@@ -210,9 +220,9 @@ h2 {
   padding: 12px 0 3px;
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
   color: var(--color-ink-2);
-  font-size: 14.5px;
+  font-size: 0.9062rem;
   font-weight: 600;
-  transition: background-size 0.25s, color 0.15s;
+  transition: background-size calc(0.25s * var(--motion)), color 0.15s;
 }
 .link:hover {
   background-size: 100% 1.5px;
@@ -225,10 +235,18 @@ h2 {
   border-radius: 22%;
   object-fit: cover;
 }
+/* An icon drawn edge to edge gets a dark plate so it sits like the others. */
+.icon--pad {
+  padding: calc(var(--size) * 0.16);
+  background: #141310;
+}
 .glyph {
   display: inline-grid;
   flex: none;
   place-items: center;
+  width: var(--size);
+  height: var(--size);
+  font-size: calc(var(--size) * var(--k));
   border-radius: 22%;
   background: var(--color-ink);
   color: var(--color-night-ink);
@@ -251,7 +269,7 @@ h2 {
   background: color-mix(in srgb, var(--color-ink) 6%, transparent);
   color: var(--color-ink-2);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -259,7 +277,7 @@ h2 {
 
 /* A product screenshot, framed as a window that bleeds off its card. */
 .win {
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid rgba(12, 16, 23, 0.1);
   border-bottom: 0;
   border-radius: 12px 12px 0 0;
@@ -287,6 +305,9 @@ h2 {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 .spot:hover::before {
   opacity: 1;
@@ -295,7 +316,7 @@ h2 {
 /* The soft coloured light behind a page's first screen. */
 .aurora {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
 }
 .aurora::before {
   content: "";
@@ -303,7 +324,6 @@ h2 {
   inset: -12%;
   background: var(--aurora);
   pointer-events: none;
-  animation: drift 16s ease-in-out infinite alternate;
 }
 
 @media (max-width: 1023px) {
@@ -315,6 +335,6 @@ h2 {
 
 @media (max-width: 699px) {
   body {
-    font-size: 16px;
+    font-size: 1rem;
   }
 }

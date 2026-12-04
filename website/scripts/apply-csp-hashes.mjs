@@ -8,6 +8,10 @@ const DIST_DIR = resolve(process.cwd(), 'dist');
 const HEADERS_PATH = join(DIST_DIR, '_headers');
 const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
 const JSON_LD_TYPE = 'application/ld+json';
+// The analytics beacon is only in the pages when its token was set at build
+// time, so its hosts are only allowed then.
+const BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js';
+const BEACON_SOURCES = { 'script-src': BEACON_SRC, 'connect-src': 'https://cloudflareinsights.com' };
 
 async function collectHtmlFiles(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -44,23 +48,18 @@ function hashInlineScript(content) {
   return `'sha256-${digest}'`;
 }
 
-function appendScriptHashes(policy, hashes) {
+/** Add sources to one directive of a policy, creating it from 'self' if absent. */
+function addSources(policy, directiveName, added) {
   const directives = policy.split(';').map((directive) => directive.trim()).filter(Boolean);
-  const hashList = Array.from(hashes).sort();
-  const scriptIndex = directives.findIndex((directive) => directive.startsWith('script-src '));
+  const index = directives.findIndex((directive) => directive.startsWith(`${directiveName} `));
+  const sources = index === -1 ? ["'self'"] : directives[index].split(/\s+/).slice(1);
+  const merged = `${directiveName} ${Array.from(new Set([...sources, ...added])).join(' ')}`;
 
-  if (scriptIndex === -1) {
-    directives.push(`script-src 'self' ${hashList.join(' ')}`);
-    return directives.join('; ');
+  if (index === -1) {
+    directives.push(merged);
+  } else {
+    directives[index] = merged;
   }
-
-  const [name, ...sources] = directives[scriptIndex].split(/\s+/);
-  const merged = new Set(sources);
-  for (const hash of hashList) {
-    merged.add(hash);
-  }
-
-  directives[scriptIndex] = `${name} ${Array.from(merged).join(' ')}`;
   return directives.join('; ');
 }
 
@@ -71,6 +70,7 @@ async function main() {
   }
   const jsonLdHashes = new Set();
   const executableInlineScripts = [];
+  let hasBeacon = false;
 
   for (const file of htmlFiles) {
     const html = await readFile(file, 'utf8');
@@ -79,6 +79,7 @@ async function main() {
       const content = match[2] ?? '';
 
       if (hasAttr(attrs, 'src')) {
+        hasBeacon ||= getAttr(attrs, 'src') === BEACON_SRC;
         continue;
       }
 
@@ -101,23 +102,32 @@ async function main() {
     process.exit(1);
   }
 
-  if (jsonLdHashes.size === 0) {
-    console.log('[csp] No inline JSON-LD blocks found.');
+  if (jsonLdHashes.size === 0 && !hasBeacon) {
+    console.log('[csp] Nothing to add to the policy.');
     return;
   }
 
   const headers = await readFile(HEADERS_PATH, 'utf8');
-  const updated = headers.replace(
-    /(Content-Security-Policy:\s*)([^\n]+)/,
-    (_match, prefix, policy) => `${prefix}${appendScriptHashes(policy, jsonLdHashes)}`,
-  );
+  let found = false;
+  const updated = headers.replace(/(Content-Security-Policy:\s*)([^\n]+)/, (_match, prefix, policy) => {
+    found = true;
+    let next = addSources(policy, 'script-src', Array.from(jsonLdHashes).sort());
+    if (hasBeacon) {
+      for (const [directive, source] of Object.entries(BEACON_SOURCES)) {
+        next = addSources(next, directive, [source]);
+      }
+    }
+    return `${prefix}${next}`;
+  });
 
-  if (updated === headers) {
+  if (!found) {
     throw new Error(`Content-Security-Policy header not found in ${HEADERS_PATH}`);
   }
 
   await writeFile(HEADERS_PATH, updated);
-  console.log(`[csp] Added ${jsonLdHashes.size} JSON-LD hash source(s) to dist/_headers.`);
+  console.log(
+    `[csp] Added ${jsonLdHashes.size} JSON-LD hash source(s)${hasBeacon ? ' and the analytics hosts' : ''} to dist/_headers.`,
+  );
 }
 
 await main();

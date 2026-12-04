@@ -26,7 +26,7 @@
 
     var indexOfCurrent = function () {
       for (var i = 0; i < buttons.length; i++) {
-        if (buttons[i].getAttribute('aria-pressed') === 'true') return i;
+        if (buttons[i].hasAttribute('aria-current')) return i;
       }
       return 0;
     };
@@ -35,17 +35,25 @@
       var button = buttons[index];
       var id = button.getAttribute('data-stage');
       buttons.forEach(function (other) {
-        other.setAttribute('aria-pressed', String(other === button));
+        if (other === button) other.setAttribute('aria-current', 'true');
+        else other.removeAttribute('aria-current');
       });
       panels.forEach(function (panel) {
         panel.hidden = panel.getAttribute('data-panel') !== id;
       });
       hero.style.setProperty('--c', button.getAttribute('data-color'));
-      // Fetch the next screenshot now, so the swap after it has no blank frame.
-      var next = panels[(index + 1) % panels.length];
-      var img = next ? next.querySelector('img[loading="lazy"]') : null;
+      warm(index + 1);
+    };
+
+    // Fetch a panel's screenshot ahead of its turn, so the swap has no blank frame.
+    var warm = function (index) {
+      var panel = panels[index % panels.length];
+      var img = panel ? panel.querySelector('img[loading="lazy"]') : null;
       if (img) img.loading = 'eager';
     };
+    window.addEventListener('load', function () {
+      warm(indexOfCurrent() + 1);
+    });
 
     var setPaused = function (paused) {
       hero.toggleAttribute('data-paused', paused);
@@ -73,31 +81,52 @@
       }
     });
 
-    // Icons swell under the pointer, falling off with distance.
-    dock.addEventListener('pointermove', function (event) {
-      if (event.pointerType !== 'mouse' || calm.matches) return;
-      buttons.forEach(function (button) {
+    // Icons swell under the pointer, falling off with distance. One pass per
+    // frame, measuring every icon before moving any, so layout runs once.
+    var swellX = null;
+    var swell = function () {
+      var x = swellX;
+      swellX = null;
+      if (x === null) return;
+      var centres = buttons.map(function (button) {
         var rect = button.getBoundingClientRect();
-        var near = Math.max(0, 1 - Math.abs(event.clientX - (rect.left + rect.width / 2)) / 120);
+        return rect.left + rect.width / 2;
+      });
+      buttons.forEach(function (button, i) {
+        var near = Math.max(0, 1 - Math.abs(x - centres[i]) / 120);
         button.style.setProperty('--s', (1 + 0.55 * near * near).toFixed(3));
       });
+    };
+    dock.addEventListener('pointermove', function (event) {
+      if (event.pointerType !== 'mouse' || calm.matches) return;
+      if (swellX === null) window.requestAnimationFrame(swell);
+      swellX = event.clientX;
     });
     dock.addEventListener('pointerleave', function () {
+      swellX = null;
       buttons.forEach(function (button) {
         button.style.removeProperty('--s');
       });
     });
   }
 
-  // Light that follows the pointer across tiles and cards.
+  // Light that follows the pointer across tiles and cards, placed once a frame.
+  var lit = null;
+  var placeLight = function () {
+    var move = lit;
+    lit = null;
+    if (!move) return;
+    var rect = move.target.getBoundingClientRect();
+    move.target.style.setProperty('--mx', move.x - rect.left + 'px');
+    move.target.style.setProperty('--my', move.y - rect.top + 'px');
+  };
   document.addEventListener(
     'pointermove',
     function (event) {
       var target = event.target instanceof Element ? event.target.closest('.spot') : null;
       if (!target) return;
-      var rect = target.getBoundingClientRect();
-      target.style.setProperty('--mx', event.clientX - rect.left + 'px');
-      target.style.setProperty('--my', event.clientY - rect.top + 'px');
+      if (!lit) window.requestAnimationFrame(placeLight);
+      lit = { target: target, x: event.clientX, y: event.clientY };
     },
     { passive: true }
   );
@@ -115,10 +144,11 @@
         group.hidden = selected !== 'all' && group.getAttribute('data-group') !== selected;
       });
     };
-    filters.hidden = false;
+    filters.removeAttribute('data-pending');
     filters.addEventListener('click', function (event) {
       var chip = event.target instanceof Element ? event.target.closest('[data-filter]') : null;
-      if (chip) apply(chip.getAttribute('data-filter'));
+      // Pressing the chip that is on turns it off, back to every group.
+      if (chip) apply(chip.getAttribute('aria-pressed') === 'true' ? 'all' : chip.getAttribute('data-filter'));
     });
     // A link to one project must land on it even if a filter was hiding its group.
     window.addEventListener('hashchange', function () {

@@ -21,14 +21,16 @@ const SIZES: Record<number, string> = {
 <section>
   <div class="wrap catalog">
     {
-      GROUPS.map((group) => {
+      GROUPS.map((group, groupIndex) => {
         const cols = GROUP_COLS[group];
+        // The first row of the first group is on screen when the page opens.
+        const priority = (i: number) => (groupIndex > 0 || i >= cols ? undefined : i === 0 ? 'high' : 'eager');
         return (
           <div class="group" data-group={group}>
             <h2 data-scroll-head>{copy.groups[group]}</h2>
             <div class:list={['grid', cols === 1 && 'grid--one']} style={`--cols:${cols}`}>
-              {PROJECTS.filter((p) => p.group === group).map((p) => (
-                <ProjectCard locale={locale} project={p} ground={cols === 3 ? 210 : 290} sizes={SIZES[cols]} />
+              {PROJECTS.filter((p) => p.group === group).map((p, i) => (
+                <ProjectCard locale={locale} project={p} ground={cols === 3 ? 210 : 290} sizes={SIZES[cols]} priority={priority(i)} />
               ))}
             </div>
           </div>
@@ -46,7 +48,7 @@ const SIZES: Record<number, string> = {
   }
   h2 {
     margin-bottom: 22px;
-    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+    font-size: clamp(1.5rem, 0.5rem + 1.99vw, 2.125rem);
     letter-spacing: -0.03em;
   }
   .grid {

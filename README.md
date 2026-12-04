@@ -21,14 +21,23 @@ I'm Johnny, a senior backend and AI engineer working in **TypeScript, Go, and Sw
 
 Swift 6 · SwiftUI · GRDB/SQLite · Core ML · CloudKit
 
+## For business
+
+| Project | What it does | Latest |
+| --- | --- | --- |
+| **[Puntovivo](https://github.com/johnny4young/puntovivo)**<br>[puntovivo.app](https://puntovivo.app) | Punto de venta para comercios en Latinoamérica, empezando por Colombia. La tienda sigue vendiendo sin conexión: cobro, control de caja, inventario por sede y documentos fiscales corren en una base de datos local cifrada.<br>*(Point of sale for Latin American retail, starting with Colombia. The store keeps selling offline: checkout, cash sessions, per-site stock, and fiscal documents run on an encrypted local database.)* | [![release](https://img.shields.io/github/v/release/johnny4young/puntovivo?style=flat-square&label=&color=0e75b6)](https://github.com/johnny4young/puntovivo/releases/latest) |
+
+TypeScript · Electron · React · Fastify · tRPC · SQLite
+
 ## Developer tools
 
 | Project | What it does | Latest |
 | --- | --- | --- |
 | **[Lingua](https://github.com/johnny4young/lingua)**<br>[linguacode.dev](https://linguacode.dev) · [try it in the browser](https://app.linguacode.dev) | Offline-first code runner and scratchpad for JavaScript, TypeScript, Python, Go, Rust, Ruby, and SQL. Inline results, a debugger, an HTTP client, a database client, and notebooks in one app for macOS, Windows, Linux, and the web. | [![release](https://img.shields.io/github/v/release/johnny4young/lingua?style=flat-square&label=&color=0e75b6)](https://github.com/johnny4young/lingua/releases/latest) |
+| **[Centinela](https://github.com/johnny4young/centinela)** · *sentinel* | GitHub Action for first-pass review and triage of external pull requests and issues. Deterministic safety and hygiene checks with zero checkout, plus optional BYOK Claude reviews and self-learning from maintainer feedback. | [![tag](https://img.shields.io/github/v/tag/johnny4young/centinela?sort=semver&style=flat-square&label=&color=0e75b6)](https://github.com/johnny4young/centinela/tags) |
 | **[gos](https://github.com/johnny4young/gos)** | Installs and switches Go versions in seconds. One Bash script, no dependencies, checksum-verified downloads. macOS, Linux, Windows, and BSD. | [![release](https://img.shields.io/github/v/release/johnny4young/gos?style=flat-square&label=&color=0e75b6)](https://github.com/johnny4young/gos/releases/latest) |
 
-TypeScript · Electron · React · Monaco · DuckDB · Bash
+TypeScript · Node.js · Electron · React · Monaco · DuckDB · GitHub Actions · Bash
 
 ## For AI agents
 
@@ -39,14 +48,6 @@ TypeScript · Electron · React · Monaco · DuckDB · Bash
 | **[Janusly](https://github.com/johnny4young/janusly)**<br>[janusly.app](https://janusly.app) | AI operator for business workflows in one Go executable. Designs, runs, and recovers workflows on PostgreSQL, with human approval before anything changes. MCP client and server. | In development |
 
 TypeScript · Go · PostgreSQL · MCP · Claude · OpenTelemetry
-
-## For business
-
-| Project | What it does | Latest |
-| --- | --- | --- |
-| **[Puntovivo](https://github.com/johnny4young/puntovivo)**<br>[puntovivo.app](https://puntovivo.app) | Point of sale for Latin American retail, starting with Colombia. The store keeps selling offline: checkout, cash sessions, per-site stock, and fiscal documents run on an encrypted local database. | [![release](https://img.shields.io/github/v/release/johnny4young/puntovivo?style=flat-square&label=&color=0e75b6)](https://github.com/johnny4young/puntovivo/releases/latest) |
-
-TypeScript · Electron · React · Fastify · tRPC · SQLite
 
 ## Install
 

@@ -19,7 +19,8 @@ const here = stripLocaleFromPath(currentPath);
     <p class="closing__mark" aria-hidden="true"><span class="tilde">~/</span>iv<i class="cursor"></i></p>
     <h2 data-lit set:html={wordsHtml(copy.close.h2, 'c')} />
     <div class="closing__links">
-      <a class="btn btn--cyan" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      {/* Cloudflare's email obfuscation decodes with innerHTML, which the Trusted Types CSP blocks. */}
+      <!--email_off--><a class="btn btn--cyan" href={`mailto:${SITE.email}`}>{SITE.email}</a><!--/email_off-->
       <a class="btn btn--line" href={SITE.social.x}>{copy.close.x}<span class="arr" aria-hidden="true">↗</span></a>
       <a class="btn btn--line" href={SITE.social.linkedin}>{copy.close.linkedin}<span class="arr" aria-hidden="true">↗</span></a>
       <a class="btn btn--line" href={SITE.social.github}>{copy.close.github}<span class="arr" aria-hidden="true">↗</span></a>
